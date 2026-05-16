@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>경매대회 — 운영진 패널</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Teko:wght@500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d12;--bg2:#101319;--bg3:#161a24;--border:#1e2435;--yellow:#f0c832;--orange:#e07a22;--gold:linear-gradient(135deg,#f0c832,#e07a22);--red:#e63946;--blue:#3a86ff;--green:#2ec46a;--text:#eaedf3;--text2:#8590a6;--text3:#4a5268}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--border);background:var(--bg2)}.nav-title{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:3px;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.nav-badge{font-size:.7rem;padding:4px 10px;background:rgba(230,57,70,.15);color:var(--red);border:1px solid rgba(230,57,70,.3);border-radius:4px;font-weight:700}
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 24px}.tab{padding:10px 20px;font-size:.85rem;font-weight:700;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}.tab:hover{color:var(--text2)}.tab.active{color:var(--yellow);border-bottom-color:var(--yellow)}
+.content{padding:24px;max-width:1100px;margin:0 auto}.section{display:none}.section.active{display:block}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}.form-group{display:flex;flex-direction:column;gap:4px}.form-group.full{grid-column:1/-1}.form-label{font-size:.75rem;color:var(--text2);font-weight:600}
+.form-input,.form-select{padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:.9rem;transition:border-color .2s}.form-input:focus,.form-select:focus{outline:none;border-color:var(--yellow)}.form-input::placeholder{color:var(--text3)}
+.file-upload{display:flex;align-items:center;gap:12px}.file-upload input[type="file"]{display:none}.file-upload-btn{padding:10px 16px;background:var(--bg3);border:1px dashed var(--border);border-radius:6px;color:var(--text2);font-size:.85rem;cursor:pointer;flex:1;text-align:center;transition:all .2s}.file-upload-btn:hover{border-color:var(--yellow);color:var(--yellow)}.file-preview{width:48px;height:48px;border-radius:6px;background:var(--bg);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}.file-preview img{width:100%;height:100%;object-fit:cover}.file-preview.empty{font-size:1.2rem;color:var(--text3)}
+.btn{padding:9px 20px;border:none;border-radius:6px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;transition:all .2s}.btn:hover{transform:translateY(-1px)}.btn-gold{background:var(--gold);color:#000}.btn-gold:hover{filter:brightness(1.1)}.btn-red{background:rgba(230,57,70,.15);color:var(--red);border:1px solid rgba(230,57,70,.3)}.btn-red:hover{background:rgba(230,57,70,.25)}.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}.btn-ghost:hover{border-color:var(--text2)}.btn-green{background:rgba(46,196,106,.15);color:var(--green);border:1px solid rgba(46,196,106,.3)}.btn-sm{padding:5px 12px;font-size:.75rem}.btn-row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px}.card-title{font-family:'Black Han Sans',sans-serif;font-size:1.1rem;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg);border-radius:6px;margin-bottom:6px;transition:background .15s}.list-item:hover{background:var(--bg3)}.list-info{display:flex;align-items:center;gap:10px}.list-avatar{width:36px;height:36px;border-radius:6px;background:var(--bg3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--text3)}.list-avatar img{width:100%;height:100%;object-fit:cover}.list-detail{line-height:1.3}.list-name{font-weight:700;font-size:.9rem}.list-sub{font-size:.7rem;color:var(--text3)}.list-actions{display:flex;gap:6px;flex-wrap:wrap}.rank-tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:.65rem;font-weight:700;color:#fff;margin-left:6px}
+.auction-ctrl{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:24px}.auction-ctrl-header{text-align:center;margin-bottom:20px}.auction-ctrl-name{font-family:'Black Han Sans',sans-serif;font-size:2rem;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.auction-ctrl-rank{display:inline-block;padding:3px 12px;border-radius:4px;font-weight:700;color:#fff;font-size:.9rem;margin-bottom:8px}
+.bid-ctrl-row{display:flex;gap:12px;align-items:flex-end;margin-bottom:16px}.bid-ctrl-row .form-group{flex:1}.bid-current-display{text-align:center;padding:16px;background:var(--bg);border-radius:8px;margin-bottom:16px}.bid-current-display .amount{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--yellow);line-height:1}.bid-current-display .team{font-family:'Black Han Sans',sans-serif;font-size:1.2rem;color:var(--orange);margin-top:4px}.bid-current-display .label{font-size:.7rem;color:var(--text3);letter-spacing:2px;text-transform:uppercase}
+.timer-ctrl{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--bg);border-radius:8px;margin-bottom:16px}.timer-num{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--yellow);min-width:60px;text-align:center;line-height:1}.timer-num.danger{color:var(--red)}.timer-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}.timer-btn:hover{border-color:var(--yellow);color:var(--yellow)}
+.queue-ctrl-list{display:flex;flex-direction:column;gap:4px}.queue-ctrl-item{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg);border-radius:6px;cursor:pointer;transition:all .15s;border:1px solid transparent}.queue-ctrl-item:hover{border-color:var(--yellow);background:var(--bg3)}.queue-ctrl-item.active{border-color:var(--yellow);background:rgba(240,200,50,.06)}.queue-ctrl-item.sold{opacity:.4;text-decoration:line-through}.queue-ctrl-item.unsold{border-color:var(--red);opacity:.7}.queue-ctrl-num{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--text3);min-width:24px;text-align:center}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:1px solid var(--yellow);padding:10px 24px;border-radius:6px;font-weight:700;font-size:.85rem;z-index:3000;transition:transform .3s;pointer-events:none}.toast.show{transform:translateX(-50%) translateY(0)}
+.open-broadcast{position:fixed;bottom:24px;right:24px;z-index:100}
+.auto-assign-banner{background:rgba(46,196,106,.1);border:1px solid rgba(46,196,106,.3);border-radius:8px;padding:12px 16px;margin-bottom:12px;font-size:.85rem;color:var(--green);display:none}.auto-assign-banner.show{display:block}
+.tier-preview{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.tier-chip{padding:3px 10px;border-radius:4px;font-size:.75rem;font-weight:700;color:#fff}
+</style>
+</head>
+<body>
+<div class="nav"><div class="nav-title">BATTLEGROUNDS AUCTION — ADMIN</div><div class="nav-badge">🔐 운영진 전용</div></div>
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('auction')">🎯 경매 진행</div>
+  <div class="tab" onclick="switchTab('teams')">👑 팀장 관리</div>
+  <div class="tab" onclick="switchTab('players')">🎮 팀원 관리</div>
+  <div class="tab" onclick="switchTab('settings')">⚙️ 설정</div>
+</div>
+<div class="content">
+<div class="section active" id="sec-auction">
+  <div id="autoAssignBanner" class="auto-assign-banner"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div><div class="card"><div class="card-title">📋 경매 순서</div><div class="queue-ctrl-list" id="queueCtrl"></div></div></div>
+    <div><div id="auctionCtrlArea"><div class="card" style="text-align:center;color:var(--text3);padding:40px;"><div style="font-size:2rem;margin-bottom:8px;">🎯</div><div>왼쪽에서 경매할 선수를 클릭하세요</div></div></div></div>
+  </div>
+</div>
+<div class="section" id="sec-teams">
+  <div class="card">
+    <div class="card-title">👑 팀장 등록</div>
+    <div class="form-grid">
+      <div class="form-group"><div class="form-label">팀장 닉네임 *</div><input class="form-input" id="tlName" placeholder="닉네임"></div>
+      <div class="form-group"><div class="form-label">티어 (팀장)</div><select class="form-select" id="tlRank"></select></div>
+      <div class="form-group"><div class="form-label">초기 포인트</div><input class="form-input" id="tlPts" type="number" value="1000"></div>
+      <div class="form-group"><div class="form-label">팀 컬러</div><input type="color" class="form-input" id="tlColor" value="#f0c832" style="height:42px;padding:4px;"></div>
+      <div class="form-group"><div class="form-label">프로필 이미지</div><div class="file-upload"><div class="file-preview empty" id="tlImgPreview">👤</div><label class="file-upload-btn" for="tlImgFile">📷 이미지 선택</label><input type="file" id="tlImgFile" accept="image/*" onchange="previewFile('tlImgFile','tlImgPreview','tlImgData')"><input type="hidden" id="tlImgData"></div></div>
+      <div class="form-group"><div class="form-label">영상 링크</div><input class="form-input" id="tlClip" placeholder="YouTube/Twitch URL"></div>
+    </div>
+    <button class="btn btn-gold" onclick="addTeam()">팀장 등록</button>
+  </div>
+  <div class="card"><div class="card-title">📋 등록된 팀</div><div id="teamList"></div></div>
+</div>
+<div class="section" id="sec-players">
+  <div class="card">
+    <div class="card-title">🎮 경매 팀원 등록</div>
+    <div class="form-grid">
+      <div class="form-group"><div class="form-label">닉네임 *</div><input class="form-input" id="plName" placeholder="인게임 닉네임"></div>
+      <div class="form-group"><div class="form-label">티어</div><select class="form-select" id="plRank"></select></div>
+      <div class="form-group"><div class="form-label">게임 ID</div><input class="form-input" id="plGid" placeholder="PUBG ID"></div>
+      <div class="form-group"><div class="form-label">프로필 이미지</div><div class="file-upload"><div class="file-preview empty" id="plImgPreview">👤</div><label class="file-upload-btn" for="plImgFile">📷 이미지 선택</label><input type="file" id="plImgFile" accept="image/*" onchange="previewFile('plImgFile','plImgPreview','plImgData')"><input type="hidden" id="plImgData"></div></div>
+      <div class="form-group"><div class="form-label">영상 링크</div><input class="form-input" id="plClip" placeholder="YouTube/Twitch URL"></div>
+      <div class="form-group"><div class="form-label">각오 한마디</div><input class="form-input" id="plComment" placeholder="우승하겠습니다!"></div>
+    </div>
+    <button class="btn btn-gold" onclick="addPlayer()">팀원 등록</button>
+  </div>
+  <div class="card"><div class="card-title">📋 등록된 팀원</div><div id="playerList"></div></div>
+</div>
+<div class="section" id="sec-settings">
+  <div class="card">
+    <div class="card-title">🏆 대회 정보</div>
+    <div class="form-grid">
+      <div class="form-group full"><div class="form-label">대회 이름 (송출화면 상단에 표시)</div><input class="form-input" id="setTournName" placeholder="예: 제1회 배틀그라운드 자낭대"></div>
+      <div class="form-group full"><div class="form-label">대회 부제목</div><input class="form-input" id="setTournSub" placeholder="예: ROUND ROBIN · GROUP A"></div>
+    </div>
+    <button class="btn btn-gold" onclick="saveSettings()">저장</button>
+  </div>
+  <div class="card">
+    <div class="card-title">🎖️ 티어(계급) 이름 설정</div>
+    <p style="font-size:.8rem;color:var(--text2);margin-bottom:12px;">1번이 팀장 티어, 2~4번이 팀원 티어입니다. 팀당 각 팀원 티어는 1명씩만 가능합니다.</p>
+    <div class="form-grid">
+      <div class="form-group"><div class="form-label" style="color:#e63946;">1번 티어 (팀장)</div><input class="form-input" id="setTier1" placeholder="소대장"></div>
+      <div class="form-group"><div class="form-label" style="color:#e07a22;">2번 티어</div><input class="form-input" id="setTier2" placeholder="부소대장"></div>
+      <div class="form-group"><div class="form-label" style="color:#3a86ff;">3번 티어</div><input class="form-input" id="setTier3" placeholder="분대장"></div>
+      <div class="form-group"><div class="form-label" style="color:#2ec46a;">4번 티어</div><input class="form-input" id="setTier4" placeholder="일병"></div>
+    </div>
+    <div class="tier-preview" id="tierPreview"></div>
+    <div style="margin-top:12px;"><button class="btn btn-gold" onclick="saveTiers()">티어 저장</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⏱️ 타이머</div>
+    <div class="form-grid">
+      <div class="form-group"><div class="form-label">기본 타이머 (초)</div><input class="form-input" id="setTimer" type="number" value="15" min="5" max="60"></div>
+    </div>
+    <button class="btn btn-gold" onclick="saveTimer()">저장</button>
+  </div>
+  <div class="card"><div class="card-title" style="color:var(--red);">⚠️ 위험 영역</div><p style="font-size:.85rem;color:var(--text2);margin-bottom:12px;">모든 데이터가 삭제됩니다.</p><button class="btn btn-red" onclick="if(confirm('정말 초기화?')){localStorage.removeItem(SK);location.reload();}">전체 초기화</button></div>
+  <div class="card"><div class="card-title">📤 송출 화면</div><p style="font-size:.85rem;color:var(--text2);margin-bottom:12px;">송출용 화면을 열고 디스코드로 화면 공유하세요.</p><button class="btn btn-gold" onclick="openBroadcast()">🖥️ 송출 화면 열기</button></div>
+</div>
+</div>
+<div class="open-broadcast"><button class="btn btn-gold" onclick="openBroadcast()" style="box-shadow:0 4px 20px rgba(240,200,50,.3);">🖥️ 송출 화면</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SK='pubg_auction_v2';
+const TIER_COLORS=['#e63946','#e07a22','#3a86ff','#2ec46a'];
+const DEF_TIERS=['소대장','부소대장','분대장','일병'];
+
+function openBroadcast(){const b=location.href.substring(0,location.href.lastIndexOf('/')+1);window.open(b+'broadcast.html','_blank');}
+function gs(){try{return JSON.parse(localStorage.getItem(SK))||ds();}catch(e){return ds();}}
+function ss(s){localStorage.setItem(SK,JSON.stringify(s));}
+function ds(){return{teams:[],players:[],currentAuction:null,currentBid:0,currentBidTeam:null,timer:15,defaultTimer:15,timerRunning:false,soldFlash:null,unsoldFlash:null,unsoldShow:null,tournName:'BATTLEGROUNDS AUCTION',tournSub:'DRAFT TOURNAMENT',tiers:[...DEF_TIERS]};}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function getTiers(s){return s.tiers&&s.tiers.length===4?s.tiers:[...DEF_TIERS];}
+function getMemberTiers(s){const t=getTiers(s);return[t[1],t[2],t[3]];}
+function tierColor(tier,s){const t=getTiers(s);const i=t.indexOf(tier);return i>=0?TIER_COLORS[i]:'#666';}
+
+// FILE UPLOAD
+function previewFile(fId,pId,dId){
+  const f=document.getElementById(fId).files[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=e=>{const img=new Image();img.onload=()=>{const max=200;let w=img.width,h=img.height;if(w>max||h>max){if(w>h){h=Math.round(h*max/w);w=max;}else{w=Math.round(w*max/h);h=max;}}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);const d=c.toDataURL('image/jpeg',.7);document.getElementById(dId).value=d;const pv=document.getElementById(pId);pv.classList.remove('empty');pv.innerHTML='<img src="'+d+'">';};img.src=e.target.result;};
+  reader.readAsDataURL(f);
+}
+
+// TABS
+function switchTab(n){const m={'auction':'경매 진행','teams':'팀장','players':'팀원','settings':'설정'};document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.textContent.includes(m[n])));document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('sec-'+n).classList.add('active');renderAll();}
+
+// TIER SELECT BUILDERS
+function buildTierSelect(selId, includeTier1){
+  const s=gs();const tiers=getTiers(s);const el=document.getElementById(selId);if(!el)return;
+  const start=includeTier1?0:1;
+  el.innerHTML=Array.from({length:4-start},(_, i)=>{const idx=i+start;return '<option value="'+tiers[idx]+'">'+tiers[idx]+'</option>';}).join('');
+}
+
+// HELPERS
+function teamHasRank(team,rank,s){return team.members.some(m=>{const p=s.players.find(x=>x.id===m.playerId);return p&&p.rank===rank;});}
+function teamsNeedingRank(rank,s){return s.teams.filter(t=>!teamHasRank(t,rank,s)&&t.members.length<3);}
+function unsoldPlayersOfRank(rank,s){return s.players.filter(p=>p.rank===rank&&!p.sold&&!p.unsold&&p.id!==s.currentAuction);}
+
+function checkAutoAssign(s){
+  let assigned=[];const mt=getMemberTiers(s);
+  mt.forEach(rank=>{
+    const remaining=unsoldPlayersOfRank(rank,s);const needing=teamsNeedingRank(rank,s);
+    if(remaining.length===1&&needing.length===1){
+      const p=remaining[0],t=needing[0];
+      p.sold=true;p.teamId=t.id;p.price=0;t.members.push({playerId:p.id,price:0});
+      assigned.push(p.name+' → '+t.name+' ('+rank+' 자동배정)');s.soldFlash=p.name+' → '+t.name+' (자동배정)';
+    }
+  });
+  if(assigned.length>0){ss(s);const b=document.getElementById('autoAssignBanner');if(b){b.textContent='🤖 '+assigned.join(' / ');b.classList.add('show');setTimeout(()=>b.classList.remove('show'),5000);}toast('🤖 '+assigned.join(', '));}
+}
+
+// TEAM
+function addTeam(){
+  const n=document.getElementById('tlName').value.trim();if(!n)return toast('닉네임 입력');const s=gs();
+  s.teams.push({id:Date.now().toString(),name:'TEAM '+n,leaderName:n,rank:document.getElementById('tlRank').value,points:parseInt(document.getElementById('tlPts').value)||1000,maxPoints:parseInt(document.getElementById('tlPts').value)||1000,image:document.getElementById('tlImgData').value||'',clip:document.getElementById('tlClip').value.trim(),color:document.getElementById('tlColor').value,members:[]});
+  ss(s);document.getElementById('tlName').value='';document.getElementById('tlClip').value='';document.getElementById('tlImgData').value='';document.getElementById('tlImgFile').value='';const pv=document.getElementById('tlImgPreview');pv.innerHTML='👤';pv.classList.add('empty');renderAll();toast('TEAM '+n+' 등록!');
+}
+function deleteTeam(id){if(!confirm('삭제?'))return;const s=gs();const t=s.teams.find(x=>x.id===id);if(t)t.members.forEach(m=>{const p=s.players.find(x=>x.id===m.playerId);if(p){p.sold=false;p.teamId=null;p.price=0;}});s.teams=s.teams.filter(x=>x.id!==id);ss(s);renderAll();toast('삭제');}
+
+// PLAYER
+function addPlayer(){
+  const n=document.getElementById('plName').value.trim();if(!n)return toast('닉네임 입력');const s=gs();const mx=s.players.length>0?Math.max(...s.players.map(p=>p.order)):0;
+  s.players.push({id:Date.now().toString(),name:n,rank:document.getElementById('plRank').value,gameId:document.getElementById('plGid').value.trim(),image:document.getElementById('plImgData').value||'',clip:document.getElementById('plClip').value.trim(),comment:document.getElementById('plComment').value.trim(),order:mx+1,sold:false,unsold:false,teamId:null,price:0});
+  ss(s);['plName','plGid','plClip','plComment'].forEach(id=>document.getElementById(id).value='');document.getElementById('plImgData').value='';document.getElementById('plImgFile').value='';const pv=document.getElementById('plImgPreview');pv.innerHTML='👤';pv.classList.add('empty');renderAll();toast(n+' 등록! (#'+(mx+1)+')');
+}
+function deletePlayer(id){if(!confirm('삭제?'))return;const s=gs();const p=s.players.find(x=>x.id===id);if(p&&p.sold&&p.teamId){const t=s.teams.find(x=>x.id===p.teamId);if(t){t.points+=p.price;t.members=t.members.filter(m=>m.playerId!==id);}}s.players=s.players.filter(x=>x.id!==id);if(s.currentAuction===id){s.currentAuction=null;s.currentBid=0;s.currentBidTeam=null;}ss(s);renderAll();toast('삭제');}
+function unsellPlayer(id){const s=gs();const p=s.players.find(x=>x.id===id);if(!p)return;if(p.teamId){const t=s.teams.find(x=>x.id===p.teamId);if(t){t.points+=p.price;t.members=t.members.filter(m=>m.playerId!==id);}}p.sold=false;p.teamId=null;p.price=0;p.unsold=false;ss(s);renderAll();toast('낙찰 취소');}
+function reAuction(id){const s=gs();const p=s.players.find(x=>x.id===id);if(!p)return;p.unsold=false;ss(s);renderAll();toast(p.name+' 재경매!');}
+function transferPlayer(pid){const s=gs();const p=s.players.find(x=>x.id===pid);if(!p||!p.sold)return;const opts=s.teams.filter(t=>t.id!==p.teamId&&t.members.length<3&&!teamHasRank(t,p.rank,s));if(!opts.length)return toast('이동 가능 팀 없음');const ch=prompt('이동할 팀:\\n'+opts.map((o,i)=>(i+1)+'. '+o.name).join('\\n')+'\\n\\n번호:');if(!ch)return;const idx=parseInt(ch)-1;if(idx<0||idx>=opts.length)return;const old=s.teams.find(t=>t.id===p.teamId);if(old){old.points+=p.price;old.members=old.members.filter(m=>m.playerId!==pid);}const nw=opts[idx];nw.points-=p.price;nw.members.push({playerId:p.id,price:p.price});p.teamId=nw.id;ss(s);renderAll();toast(p.name+' → '+nw.name);}
+
+// AUCTION
+function startAuction(pid){const s=gs();const p=s.players.find(x=>x.id===pid);if(!p||p.sold)return;p.unsold=false;s.currentAuction=pid;s.currentBid=0;s.currentBidTeam=null;s.timer=s.defaultTimer||15;s.timerRunning=false;s.soldFlash=null;s.unsoldFlash=null;s.unsoldShow=null;ss(s);clearInterval(timerInterval);renderAll();toast(p.name+' 경매 시작!');}
+function placeBid(){
+  const s=gs();const tid=document.getElementById('bidTeamSel').value;const amt=parseInt(document.getElementById('bidAmtInput').value);
+  if(!tid)return toast('팀 선택');if(!amt||amt<=s.currentBid)return toast('현재보다 높게!');
+  const team=s.teams.find(t=>t.id===tid);if(!team)return;if(amt>team.points)return toast(team.name+' 포인트 부족!');if(team.members.length>=3)return toast(team.name+' 가득 참!');
+  const p=s.players.find(x=>x.id===s.currentAuction);if(p&&teamHasRank(team,p.rank,s))return toast(team.name+'에 이미 '+p.rank+'!');
+  s.currentBid=amt;s.currentBidTeam=tid;s.timer=s.defaultTimer||15;s.timerRunning=true;
+  clearInterval(timerInterval);ss(s);startTimerLoop();renderAll();toast(team.name+' → '+amt+'P!');
+}
+function sellCurrent(){
+  const s=gs();if(!s.currentAuction||!s.currentBidTeam||s.currentBid<=0)return toast('입찰 없음');
+  const p=s.players.find(x=>x.id===s.currentAuction);const t=s.teams.find(x=>x.id===s.currentBidTeam);if(!p||!t)return;
+  p.sold=true;p.teamId=t.id;p.price=s.currentBid;t.points-=s.currentBid;t.members.push({playerId:p.id,price:s.currentBid});
+  s.soldFlash=p.name+' → '+t.name+' ('+s.currentBid+'P)';s.currentAuction=null;s.currentBid=0;s.currentBidTeam=null;s.timerRunning=false;
+  ss(s);clearInterval(timerInterval);renderAll();toast('🎉 낙찰!');setTimeout(()=>{checkAutoAssign(gs());renderAll();},500);
+}
+function unsoldCurrent(){
+  const s=gs();if(!s.currentAuction)return;const p=s.players.find(x=>x.id===s.currentAuction);if(!p)return;
+  p.unsold=true;s.unsoldFlash=p.name+' 유찰';s.unsoldShow=p.name+' 유찰';s.currentAuction=null;s.currentBid=0;s.currentBidTeam=null;s.timerRunning=false;
+  ss(s);clearInterval(timerInterval);renderAll();toast('🚫 유찰!');setTimeout(()=>{const s2=gs();s2.unsoldShow=null;ss(s2);checkAutoAssign(gs());renderAll();},3000);
+}
+function cancelAuction(){const s=gs();s.currentAuction=null;s.currentBid=0;s.currentBidTeam=null;s.timerRunning=false;ss(s);clearInterval(timerInterval);renderAll();toast('취소');}
+
+// TIMER
+let timerInterval=null;
+function startTimerLoop(){
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    const s=gs();if(!s.timerRunning){clearInterval(timerInterval);return;}
+    s.timer=Math.max(0,s.timer-1);
+    if(s.timer<=0){
+      s.timerRunning=false;clearInterval(timerInterval);
+      if(s.currentAuction){
+        const p=s.players.find(x=>x.id===s.currentAuction);
+        if(p){
+          if(s.currentBid>0&&s.currentBidTeam){
+            const t=s.teams.find(x=>x.id===s.currentBidTeam);
+            if(t){p.sold=true;p.teamId=t.id;p.price=s.currentBid;t.points-=s.currentBid;t.members.push({playerId:p.id,price:s.currentBid});s.soldFlash=p.name+' → '+t.name+' ('+s.currentBid+'P)';s.currentAuction=null;s.currentBid=0;s.currentBidTeam=null;ss(s);renderAll();toast('🎉 자동 낙찰!');setTimeout(()=>{checkAutoAssign(gs());renderAll();},500);return;}
+          }
+          p.unsold=true;s.unsoldFlash=p.name+' 유찰';s.unsoldShow=p.name+' 유찰';s.currentAuction=null;s.currentBid=0;s.currentBidTeam=null;ss(s);renderAll();toast('🚫 유찰!');setTimeout(()=>{const s2=gs();s2.unsoldShow=null;ss(s2);checkAutoAssign(gs());renderAll();},3000);return;
+        }
+      }
+    }
+    ss(s);updateTimerDisp(s);
+  },1000);
+}
+function startTimerCtrl(){const s=gs();if(s.timerRunning)return;s.timerRunning=true;ss(s);startTimerLoop();}
+function stopTimer(){const s=gs();s.timerRunning=false;ss(s);clearInterval(timerInterval);}
+function resetTimerCtrl(){stopTimer();const s=gs();s.timer=s.defaultTimer||15;ss(s);updateTimerDisp(s);}
+function adjTimer(d){const s=gs();s.timer=Math.max(0,s.timer+d);ss(s);updateTimerDisp(s);}
+function updateTimerDisp(s){const e=document.getElementById('timerNum');if(e){e.textContent=s.timer;e.classList.toggle('danger',s.timer<=5&&s.timer>0);}}
+
+// SETTINGS
+function saveSettings(){const s=gs();s.tournName=document.getElementById('setTournName').value.trim()||'BATTLEGROUNDS AUCTION';s.tournSub=document.getElementById('setTournSub').value.trim()||'DRAFT TOURNAMENT';ss(s);toast('대회 정보 저장!');}
+function saveTiers(){
+  const s=gs();const t1=document.getElementById('setTier1').value.trim(),t2=document.getElementById('setTier2').value.trim(),t3=document.getElementById('setTier3').value.trim(),t4=document.getElementById('setTier4').value.trim();
+  if(!t1||!t2||!t3||!t4)return toast('모든 티어 이름을 입력하세요');
+  // 기존 선수/팀장의 계급명도 업데이트
+  const oldTiers=getTiers(s);const newTiers=[t1,t2,t3,t4];
+  s.teams.forEach(t=>{const i=oldTiers.indexOf(t.rank);if(i>=0)t.rank=newTiers[i];});
+  s.players.forEach(p=>{const i=oldTiers.indexOf(p.rank);if(i>=0)p.rank=newTiers[i];});
+  s.tiers=newTiers;ss(s);renderAll();updateTierPreview();toast('티어 저장!');
+}
+function saveTimer(){const s=gs();s.defaultTimer=parseInt(document.getElementById('setTimer').value)||15;ss(s);toast('타이머 저장!');}
+function updateTierPreview(){const s=gs();const t=getTiers(s);document.getElementById('tierPreview').innerHTML=t.map((n,i)=>'<div class="tier-chip" style="background:'+TIER_COLORS[i]+'">'+n+'</div>').join('');}
+function loadSettingsUI(){
+  const s=gs();const t=getTiers(s);
+  document.getElementById('setTournName').value=s.tournName||'';document.getElementById('setTournSub').value=s.tournSub||'';
+  document.getElementById('setTier1').value=t[0];document.getElementById('setTier2').value=t[1];document.getElementById('setTier3').value=t[2];document.getElementById('setTier4').value=t[3];
+  document.getElementById('setTimer').value=s.defaultTimer||15;updateTierPreview();
+}
+
+// RENDER
+function renderAll(){
+  const s=gs();buildTierSelect('tlRank',true);buildTierSelect('plRank',false);
+  renderTeamList(s);renderPlayerList(s);renderQueueCtrl(s);renderAuctionCtrl(s);
+}
+function renderTeamList(s){
+  const mt=getMemberTiers(s);
+  document.getElementById('teamList').innerHTML=!s.teams.length?'<div style="color:var(--text3);padding:12px;">없음</div>':
+  s.teams.map(t=>{const miss=mt.filter(r=>!teamHasRank(t,r,s));return '<div class="list-item"><div class="list-info"><div class="list-avatar">'+(t.image?'<img src="'+t.image+'">':'👤')+'</div><div class="list-detail"><div class="list-name">'+t.name+'<span class="rank-tag" style="background:'+tierColor(t.rank,s)+'">'+t.rank+'</span></div><div class="list-sub">'+t.points+'/'+t.maxPoints+'P · 팀원 '+t.members.length+'/3'+(miss.length?' · <span style="color:var(--orange)">필요: '+miss.join(', ')+'</span>':'')+'</div></div></div><div class="list-actions"><button class="btn btn-red btn-sm" onclick="deleteTeam(\''+t.id+'\')">삭제</button></div></div>';}).join('');
+}
+function renderPlayerList(s){
+  const sorted=[...s.players].sort((a,b)=>a.order-b.order);
+  document.getElementById('playerList').innerHTML=!sorted.length?'<div style="color:var(--text3);padding:12px;">없음</div>':
+  sorted.map(p=>{const tm=p.sold?s.teams.find(t=>t.id===p.teamId):null;const st=p.sold?' · ✅ '+(tm?tm.name:'')+' ('+p.price+'P)':(p.unsold?' · 🚫 유찰':'');
+    return '<div class="list-item" style="'+(p.sold?'opacity:.6':'')+(p.unsold&&!p.sold?'border-left:3px solid var(--red);':'')+'"><div class="list-info"><div class="list-avatar">'+(p.image?'<img src="'+p.image+'">':'👤')+'</div><div class="list-detail"><div class="list-name">#'+p.order+' '+p.name+'<span class="rank-tag" style="background:'+tierColor(p.rank,s)+'">'+p.rank+'</span></div><div class="list-sub">'+(p.gameId||'')+st+'</div></div></div><div class="list-actions">'+(p.sold?'<button class="btn btn-ghost btn-sm" onclick="transferPlayer(\''+p.id+'\')">팀이동</button><button class="btn btn-ghost btn-sm" onclick="unsellPlayer(\''+p.id+'\')">낙찰취소</button>':'')+(p.unsold&&!p.sold?'<button class="btn btn-ghost btn-sm" onclick="reAuction(\''+p.id+'\')">재경매</button>':'')+'<button class="btn btn-red btn-sm" onclick="deletePlayer(\''+p.id+'\')">삭제</button></div></div>';}).join('');
+}
+function renderQueueCtrl(s){
+  const sorted=[...s.players].sort((a,b)=>a.order-b.order);
+  document.getElementById('queueCtrl').innerHTML=!sorted.length?'<div style="color:var(--text3);padding:20px;text-align:center;">팀원 먼저 등록</div>':
+  sorted.map((p,i)=>{const ac=s.currentAuction===p.id?'active':'';const sc=p.sold?'sold':(p.unsold?'unsold':'');
+    return '<div class="queue-ctrl-item '+ac+' '+sc+'" onclick="'+(p.sold?'':"startAuction('"+p.id+"')")+'"><div class="queue-ctrl-num">'+(i+1)+'</div><div class="list-avatar" style="width:30px;height:30px;font-size:.7rem;">'+(p.image?'<img src="'+p.image+'">':'👤')+'</div><div style="flex:1;"><div style="font-size:.85rem;font-weight:700;">'+p.name+' <span class="rank-tag" style="background:'+tierColor(p.rank,s)+'">'+p.rank+'</span></div><div style="font-size:.65rem;color:var(--text3);">'+(p.sold?'✅ 낙찰':(p.unsold?'🚫 유찰':'대기'))+'</div></div></div>';}).join('');
+}
+function renderAuctionCtrl(s){
+  const area=document.getElementById('auctionCtrlArea');
+  if(!s.currentAuction){area.innerHTML='<div class="card" style="text-align:center;color:var(--text3);padding:40px;"><div style="font-size:2rem;margin-bottom:8px;">🎯</div><div>왼쪽에서 클릭</div></div>';return;}
+  const p=s.players.find(x=>x.id===s.currentAuction);if(!p)return;
+  const rc=tierColor(p.rank,s);const bt=s.teams.find(t=>t.id===s.currentBidTeam);
+  const opts=s.teams.filter(t=>t.members.length<3&&!teamHasRank(t,p.rank,s)).map(t=>'<option value="'+t.id+'">'+t.name+' ('+t.points+'P)</option>').join('');
+  area.innerHTML='<div class="auction-ctrl"><div class="auction-ctrl-header">'+(p.image?'<img src="'+p.image+'" style="width:80px;height:80px;border-radius:8px;object-fit:cover;margin-bottom:8px;">':'')+'<div class="auction-ctrl-rank" style="background:'+rc+'">'+p.rank+'</div><div class="auction-ctrl-name">'+p.name+'</div><div style="font-size:.8rem;color:var(--text3);margin-top:2px;">'+(p.gameId||'')+(p.comment?' · "'+p.comment+'"':'')+'</div></div><div class="bid-current-display"><div class="label">현재 입찰가</div><div class="amount">'+s.currentBid+'P</div><div class="team">'+(bt?bt.name:'—')+'</div></div><div class="bid-ctrl-row"><div class="form-group"><div class="form-label">입찰 팀 ('+p.rank+' 없는 팀만)</div><select class="form-select" id="bidTeamSel"><option value="">팀 선택</option>'+opts+'</select></div><div class="form-group"><div class="form-label">입찰액</div><input class="form-input" id="bidAmtInput" type="number" min="0" step="10" placeholder="포인트"></div><div><button class="btn btn-gold" onclick="placeBid()" style="margin-top:18px;">입찰</button></div></div><div class="timer-ctrl"><button class="timer-btn" onclick="resetTimerCtrl()">↺</button><button class="timer-btn" onclick="startTimerCtrl()">▶</button><button class="timer-btn" onclick="stopTimer()">⏸</button><div class="timer-num '+(s.timer<=5?'danger':'')+'" id="timerNum">'+s.timer+'</div><button class="timer-btn" onclick="adjTimer(-5)">-5</button><button class="timer-btn" onclick="adjTimer(5)">+5</button></div><div class="btn-row" style="justify-content:center;"><button class="btn btn-green" onclick="sellCurrent()" style="font-size:1rem;padding:12px 40px;">🎉 낙찰!</button><button class="btn btn-red" onclick="unsoldCurrent()">🚫 유찰</button><button class="btn btn-ghost" onclick="cancelAuction()">취소</button></div></div>';
+}
+
+renderAll();loadSettingsUI();
+</script>
+</body>
+</html>

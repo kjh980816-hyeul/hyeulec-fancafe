@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>경매대회 — 송출화면</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Teko:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090d;--bg-panel:#0e1017;--bg-card:#141720;--border:#1c2030;--border-light:#252a3a;--yellow:#f0c832;--orange:#e07a22;--gold:linear-gradient(135deg,#f0c832,#e07a22);--red:#e63946;--blue:#3a86ff;--green:#2ec46a;--text:#eaedf3;--text2:#8590a6;--text3:#4a5268}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;overflow:hidden;height:100vh}
+.layout{display:grid;grid-template-columns:360px 1fr 360px;grid-template-rows:auto 1fr auto;height:100vh}
+.header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:8px 24px;border-bottom:1px solid var(--border);background:var(--bg-panel);position:relative;z-index:10}
+.header::after{content:'';position:absolute;bottom:-1px;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--yellow),var(--orange),transparent)}
+.hdr-title{font-family:'Black Han Sans',sans-serif;font-size:1.4rem;letter-spacing:2px;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-sub{font-family:'Teko',sans-serif;font-size:.7rem;color:var(--text3);letter-spacing:3px}
+.hdr-badge{font-family:'Teko',sans-serif;padding:3px 12px;border:1px solid var(--yellow);border-radius:4px;color:var(--yellow);font-size:.8rem;letter-spacing:2px}
+.hdr-pubg{font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:3px;color:var(--text3)}
+.team-panel{background:var(--bg-panel);overflow-y:auto;padding:4px 0}.team-panel::-webkit-scrollbar{width:3px}.team-panel::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.team-slot{padding:14px 16px;border-bottom:1px solid var(--border)}.team-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.team-name-area{display:flex;align-items:center;gap:10px}.team-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}.team-name{font-family:'Black Han Sans',sans-serif;font-size:1.1rem}.team-pts{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--yellow);line-height:1}.team-pts em{font-style:normal;font-size:.65rem;color:var(--text3);letter-spacing:1px;vertical-align:middle}
+.members-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.m-slot{text-align:center}.m-avatar{width:58px;height:58px;border-radius:8px;background:var(--bg);border:2px solid var(--border);margin:0 auto 4px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;transition:all .25s}.m-avatar:hover{border-color:var(--yellow);transform:scale(1.06)}.m-avatar img{width:100%;height:100%;object-fit:cover}.m-avatar.empty{border-style:dashed;opacity:.4;cursor:default}.m-avatar.empty:hover{border-color:var(--border);transform:none}.m-avatar.leader{border-color:var(--yellow);box-shadow:0 0 12px rgba(240,200,50,.25)}.m-rank{position:absolute;top:-3px;right:-3px;font-size:.45rem;padding:1px 4px;border-radius:2px;font-weight:700;color:#fff;z-index:2;white-space:nowrap}.m-crown{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:.55rem}.m-name{font-size:.7rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:66px;margin:0 auto}.m-price{font-family:'Teko',sans-serif;font-size:.75rem;color:var(--orange)}
+.center{display:flex;flex-direction:column;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.auction-area{flex:1;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(ellipse at 50% 40%,rgba(240,200,50,.04) 0%,transparent 60%)}
+.waiting{text-align:center}.waiting-icon{font-size:4rem;margin-bottom:16px;opacity:.2;animation:float 3s ease-in-out infinite}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}.waiting-text{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:6px;color:var(--text3)}
+.unsold-view{display:none;text-align:center}.unsold-view.show{display:block}.unsold-icon{font-size:4rem;margin-bottom:12px;opacity:.6}.unsold-text{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:6px;color:var(--red)}.unsold-detail{font-family:'Black Han Sans',sans-serif;font-size:1.2rem;color:var(--text2);margin-top:8px}
+.auction-card-wrap{display:none;width:100%;max-width:480px;padding:0 16px;animation:cardIn .6s cubic-bezier(.16,1,.3,1)}.auction-card-wrap.show{display:block}@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.a-card{display:flex;gap:18px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:12px;padding:20px;position:relative;overflow:hidden}.a-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gold)}
+.a-avatar{width:110px;height:110px;border-radius:10px;background:var(--bg);border:3px solid var(--yellow);overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;position:relative;flex-shrink:0}.a-avatar:hover{box-shadow:0 0 20px rgba(240,200,50,.25);transform:scale(1.03)}.a-avatar img{width:100%;height:100%;object-fit:cover}.a-play-hint{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:.55rem;color:rgba(255,255,255,.5);background:rgba(0,0,0,.7);padding:2px 6px;border-radius:3px;white-space:nowrap;pointer-events:none}
+.a-info{flex:1;display:flex;flex-direction:column;justify-content:center}.a-rank-badge{display:inline-block;padding:3px 12px;border-radius:4px;font-weight:900;font-size:.9rem;margin-bottom:4px;color:#fff;letter-spacing:2px;width:fit-content}.a-name{font-family:'Black Han Sans',sans-serif;font-size:1.8rem;line-height:1.1;margin-bottom:3px;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.a-gameid{font-family:'Teko',sans-serif;font-size:.85rem;color:var(--text3);letter-spacing:2px;margin-bottom:10px}.a-comment{font-size:.78rem;color:var(--text2);background:rgba(255,255,255,.03);padding:8px 12px;border-radius:6px;border-left:3px solid var(--yellow);font-style:italic}
+.bid-display{margin-top:12px;padding:10px 16px;background:rgba(240,200,50,.04);border:1px solid rgba(240,200,50,.12);border-radius:10px}.bid-row{display:flex;align-items:center;justify-content:space-between}.bid-left .bid-label{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:2px}.bid-left .bid-amount{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--yellow);line-height:1}.bid-left .bid-amount span{font-size:.9rem;color:var(--text3);margin-left:4px}.bid-right{text-align:right}.bid-right .bid-label{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:2px}.bid-right .bid-team{font-family:'Black Han Sans',sans-serif;font-size:1.2rem;color:var(--orange)}
+.timer-bar{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px;background:var(--bg-card);border-top:1px solid var(--border)}.timer-display{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;color:var(--yellow);min-width:60px;text-align:center;line-height:1;transition:color .3s}.timer-display.danger{color:var(--red);animation:pulse .5s infinite}@keyframes pulse{50%{opacity:.4}}
+.queue-bar{grid-column:1/-1;border-top:1px solid var(--border);background:var(--bg-panel);padding:18px 24px}.queue-label{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--text3);letter-spacing:4px;margin-bottom:10px}.queue-list{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}.queue-list::-webkit-scrollbar{height:5px}.queue-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.q-item{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--bg-card);border:2px solid var(--border);border-radius:10px;transition:all .2s}.q-item.active{border-color:var(--yellow);background:rgba(240,200,50,.06)}.q-item.sold{opacity:.3}.q-item.unsold{border-color:var(--red);opacity:.5}.q-num{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--text3);min-width:28px}.q-avatar{width:52px;height:52px;border-radius:7px;background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--text3)}.q-avatar img{width:100%;height:100%;object-fit:cover}.q-info{line-height:1.4}.q-name{font-size:1.05rem;font-weight:700}.q-rank{font-size:.8rem;color:var(--text3)}
+.sold-overlay{display:none;position:fixed;inset:0;background:rgba(8,9,13,.85);z-index:1500;align-items:center;justify-content:center;flex-direction:column}.sold-overlay.show{display:flex}.sold-text{font-family:'Bebas Neue',sans-serif;font-size:5rem;letter-spacing:10px;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:bounce .5s cubic-bezier(.16,1,.3,1)}.sold-detail{font-family:'Black Han Sans',sans-serif;font-size:1.6rem;color:var(--text);margin-top:10px;animation:bounce .5s .1s cubic-bezier(.16,1,.3,1) both}@keyframes bounce{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+.unsold-overlay{display:none;position:fixed;inset:0;background:rgba(8,9,13,.85);z-index:1500;align-items:center;justify-content:center;flex-direction:column}.unsold-overlay.show{display:flex}.unsold-flash-text{font-family:'Bebas Neue',sans-serif;font-size:5rem;letter-spacing:10px;color:var(--red);animation:bounce .5s cubic-bezier(.16,1,.3,1)}.unsold-flash-detail{font-family:'Black Han Sans',sans-serif;font-size:1.6rem;color:var(--text2);margin-top:10px;animation:bounce .5s .1s cubic-bezier(.16,1,.3,1) both}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="header">
+    <div><div class="hdr-title" id="hdrTitle">BATTLEGROUNDS AUCTION</div><div class="hdr-sub" id="hdrSub">DRAFT TOURNAMENT</div></div>
+    <div class="hdr-badge" id="hdrBadge">PUBG</div>
+    <div class="hdr-pubg">PLAYERUNKNOWN'S BATTLEGROUNDS</div>
+  </div>
+  <div class="team-panel" id="leftPanel"></div>
+  <div class="center">
+    <div class="auction-area">
+      <div class="waiting" id="waitingView"><div class="waiting-icon">🎯</div><div class="waiting-text">WAITING FOR NEXT AUCTION</div></div>
+      <div class="unsold-view" id="unsoldView"><div class="unsold-icon">🚫</div><div class="unsold-text">UNSOLD</div><div class="unsold-detail" id="unsoldName"></div></div>
+      <div class="auction-card-wrap" id="auctionView">
+        <div class="a-card">
+          <div class="a-avatar" id="aAvatar" onclick="playClip()"><div style="font-size:2.5rem;color:var(--text3)">?</div><div class="a-play-hint">▶ 새 탭에서 영상</div></div>
+          <div class="a-info"><div class="a-rank-badge" id="aRank">티어</div><div class="a-name" id="aName">선수명</div><div class="a-gameid" id="aGameId">GAME ID</div><div class="a-comment" id="aComment">"각오 한마디"</div></div>
+        </div>
+        <div class="bid-display"><div class="bid-row"><div class="bid-left"><div class="bid-label">Current Bid</div><div class="bid-amount" id="bidAmt">0<span>P</span></div></div><div class="bid-right"><div class="bid-label">Bidding Team</div><div class="bid-team" id="bidTeam">—</div></div></div></div>
+      </div>
+    </div>
+    <div class="timer-bar"><div class="timer-display" id="timerDisp">15</div></div>
+  </div>
+  <div class="team-panel" id="rightPanel"></div>
+  <div class="queue-bar"><div class="queue-label">AUCTION QUEUE</div><div class="queue-list" id="queueList"></div></div>
+</div>
+<div class="sold-overlay" id="soldOverlay"><div class="sold-text">SOLD!</div><div class="sold-detail" id="soldDetail"></div></div>
+<div class="unsold-overlay" id="unsoldOverlay"><div class="unsold-flash-text">UNSOLD</div><div class="unsold-flash-detail" id="unsoldFlashDetail"></div></div>
+
+<script>
+const SK='pubg_auction_v2';
+const TC=['#e63946','#e07a22','#3a86ff','#2ec46a'];
+const DT=['소대장','부소대장','분대장','일병'];
+function gs(){try{return JSON.parse(localStorage.getItem(SK))||{};}catch(e){return{};}}
+function gt(s){return s.tiers&&s.tiers.length===4?s.tiers:[...DT];}
+function tc(tier,s){const t=gt(s);const i=t.indexOf(tier);return i>=0?TC[i]:'#666';}
+
+function render(){
+  const s=gs();
+  // 대회이름 반영
+  document.getElementById('hdrTitle').textContent=s.tournName||'BATTLEGROUNDS AUCTION';
+  document.getElementById('hdrSub').textContent=s.tournSub||'DRAFT TOURNAMENT';
+  renderTeams(s);renderAuction(s);renderQueue(s);renderTimer(s);handleFlash(s);
+}
+
+function renderTeams(s){
+  const l=document.getElementById('leftPanel'),r=document.getElementById('rightPanel');let lH='',rH='';
+  (s.teams||[]).forEach((t,i)=>{
+    let mb=memH(t.leaderName,t.rank,t.image,t.clip,null,true,s);
+    // 2~4번 슬롯을 티어 순서대로 배치
+    const tiers=gt(s);
+    for(let ti=1;ti<=3;ti++){
+      const tierName=tiers[ti];
+      const mem=(t.members||[]).find(m=>{const p=(s.players||[]).find(x=>x.id===m.playerId);return p&&p.rank===tierName;});
+      if(mem){const p=(s.players||[]).find(x=>x.id===mem.playerId);if(p)mb+=memH(p.name,p.rank,p.image,p.clip,mem.price,false,s);else mb+=empTier(tierName,s);}
+      else mb+=empTier(tierName,s);
+    }
+    const h='<div class="team-slot"><div class="team-header"><div class="team-name-area"><div class="team-dot" style="background:'+t.color+'"></div><div class="team-name">'+t.name+'</div></div><div class="team-pts"><em>PT </em>'+t.points+'</div></div><div class="members-grid">'+mb+'</div></div>';
+    if(i%2===0)lH+=h;else rH+=h;
+  });l.innerHTML=lH;r.innerHTML=rH;
+}
+function memH(n,rk,img,clip,price,leader,s){
+  const rc=tc(rk,s);const im=img?'<img src="'+img+'">':'<div style="font-size:1.2rem;color:var(--text3)">👤</div>';
+  const cl=clip?'onclick="openClip(\''+clip+'\')"':'';
+  return '<div class="m-slot"><div class="m-avatar '+(leader?'leader':'')+'" '+cl+'>'+im+'<div class="m-rank" style="background:'+rc+'">'+rk+'</div>'+(leader?'<div class="m-crown">👑</div>':'')+'</div><div class="m-name">'+n+'</div>'+(price?'<div class="m-price">'+price+'P</div>':'')+'</div>';
+}
+function emp(){return '<div class="m-slot"><div class="m-avatar empty"><div style="font-size:.9rem;color:var(--text3)">?</div></div><div class="m-name" style="color:var(--text3)">—</div></div>';}
+function empTier(tierName,s){const rc=tc(tierName,s);return '<div class="m-slot"><div class="m-avatar empty" style="border-color:'+rc+'44"><div style="font-size:.5rem;color:var(--text3);font-weight:700">'+tierName+'</div></div><div class="m-name" style="color:var(--text3)">—</div></div>';}
+
+function renderAuction(s){
+  const w=document.getElementById('waitingView'),a=document.getElementById('auctionView'),u=document.getElementById('unsoldView');
+  if(s.unsoldShow){w.style.display='none';a.classList.remove('show');u.classList.add('show');document.getElementById('unsoldName').textContent=s.unsoldShow;return;}
+  u.classList.remove('show');
+  if(!s.currentAuction){w.style.display='block';a.classList.remove('show');return;}
+  const p=(s.players||[]).find(x=>x.id===s.currentAuction);if(!p)return;
+  w.style.display='none';a.classList.add('show');
+  document.getElementById('aRank').style.background=tc(p.rank,s);document.getElementById('aRank').textContent=p.rank;
+  document.getElementById('aName').textContent=p.name;
+  document.getElementById('aGameId').textContent=p.gameId||'UNKNOWN SOLDIER';
+  document.getElementById('aComment').textContent=p.comment||'';
+  const av=document.getElementById('aAvatar');
+  av.innerHTML=(p.image?'<img src="'+p.image+'">':'<div style="font-size:2.5rem;color:var(--text3)">🎯</div>')+'<div class="a-play-hint">▶ 새 탭에서 영상</div>';
+  document.getElementById('bidAmt').innerHTML=s.currentBid+'<span>P</span>';
+  const tm=(s.teams||[]).find(t=>t.id===s.currentBidTeam);
+  document.getElementById('bidTeam').textContent=tm?tm.name:'—';
+}
+
+function renderQueue(s){
+  const sorted=[...(s.players||[])].sort((a,b)=>a.order-b.order);
+  document.getElementById('queueList').innerHTML=sorted.map((p,i)=>{
+    const img=p.image?'<img src="'+p.image+'">':'👤';const ac=s.currentAuction===p.id?'active':'';const sc=p.sold?'sold':(p.unsold?'unsold':'');
+    return '<div class="q-item '+ac+' '+sc+'"><div class="q-num">'+(i+1)+'</div><div class="q-avatar">'+img+'</div><div class="q-info"><div class="q-name">'+p.name+'</div><div class="q-rank">'+p.rank+(p.unsold?' · 유찰':'')+'</div></div></div>';
+  }).join('');
+}
+
+function renderTimer(s){const e=document.getElementById('timerDisp');e.textContent=s.timer||15;e.classList.toggle('danger',(s.timer||15)<=5&&(s.timer||15)>0);}
+
+let lastSold=null,lastUnsold=null;
+function handleFlash(s){
+  if(s.soldFlash&&s.soldFlash!==lastSold){lastSold=s.soldFlash;const o=document.getElementById('soldOverlay');document.getElementById('soldDetail').textContent=s.soldFlash;o.classList.add('show');setTimeout(()=>o.classList.remove('show'),2500);}
+  if(s.unsoldFlash&&s.unsoldFlash!==lastUnsold){lastUnsold=s.unsoldFlash;const o=document.getElementById('unsoldOverlay');document.getElementById('unsoldFlashDetail').textContent=s.unsoldFlash;o.classList.add('show');setTimeout(()=>o.classList.remove('show'),2500);}
+}
+
+function playClip(){const s=gs();const p=(s.players||[]).find(x=>x.id===s.currentAuction);if(p&&p.clip)openClip(p.clip);}
+function openClip(url){window.open(url,'_blank');}
+
+render();setInterval(render,500);
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+/* 군녹색 + 카키 테마 */
+:root {
+  --primary: #4a5e3a;       /* 군녹색 */
+  --primary-dark: #354429;  /* 진한 군녹색 */
+  --primary-light: #6b7c58; /* 연한 군녹색 */
+  --khaki: #c8b96e;         /* 카키 */
+  --khaki-light: #e8d898;   /* 연한 카키 */
+  --bg: #f5f2e8;            /* 배경 (크림색) */
+  --bg-dark: #e8e4d4;       /* 진한 배경 */
+  --text: #2c2c2c;          /* 기본 텍스트 */
+  --text-light: #666;       /* 연한 텍스트 */
+  --border: #c8c0a0;        /* 테두리 */
+  --white: #ffffff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Noto Sans KR', '맑은 고딕', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+input, textarea {
+  font-family: inherit;
+}
+
+/* 스크롤바 */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--primary-light);
+  border-radius: 4px;
+}

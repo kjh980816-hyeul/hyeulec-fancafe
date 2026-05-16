@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V신교대 오버레이 생성기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-dark:#0A0A10;--bg-panel:rgba(22,18,34,0.95);
+  --bg2:#141024;--bg3:#1c1835;
+  --border:#2a2544;--border-hover:#3a3458;
+  --text-primary:#F0EEFA;--text-secondary:#8E8A9E;--text-tertiary:#6B6980;
+  --accent:#C084FF;--accent-rgb:192,132,255;
+  --accent-dim:rgba(192,132,255,0.15);
+  --p1:#C084FF;--p1-rgb:192,132,255;
+  --p2:#22D3EE;--p2-rgb:34,211,238;
+  --p3:#F472B6;--p3-rgb:244,114,182;
+  --p4:#A3E635;--p4-rgb:163,230,53;
+  --danger:#f43f5e;
+  --canvas-w:1920px;--canvas-h:1080px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg-dark);color:var(--text-primary);font-family:'Noto Sans KR',sans-serif;min-height:100vh}
+
+/* ================ 1920x1080 CANVAS ================ */
+.canvas{position:relative;width:var(--canvas-w);height:var(--canvas-h);transform-origin:top left}
+.card-slot{position:absolute;transform-origin:top left}
+.card-slot.pos-top-left{top:48px;left:48px}
+.card-slot.pos-top-left > .card-inner{transform:scale(var(--user-scale,1));transform-origin:top left;display:inline-block}
+
+/* ================ 이름표 카드 공통 ================ */
+.overlay-panel{
+  background:var(--bg-panel);backdrop-filter:blur(8px);
+  border:1px solid rgba(var(--accent-rgb),0.55);
+  border-radius:14px;padding:22px 28px;color:var(--text-primary);
+  box-shadow:0 8px 40px rgba(0,0,0,0.5);
+  min-width:380px;
+}
+.overlay-panel.platoon-1{border-color:rgba(var(--p1-rgb),0.6);box-shadow:0 8px 40px rgba(var(--p1-rgb),0.18)}
+.overlay-panel.platoon-2{border-color:rgba(var(--p2-rgb),0.6);box-shadow:0 8px 40px rgba(var(--p2-rgb),0.18)}
+.overlay-panel.platoon-3{border-color:rgba(var(--p3-rgb),0.6);box-shadow:0 8px 40px rgba(var(--p3-rgb),0.18)}
+.overlay-panel.platoon-4{border-color:rgba(var(--p4-rgb),0.6);box-shadow:0 8px 40px rgba(var(--p4-rgb),0.18)}
+.overlay-panel.officer-card{box-shadow:0 8px 40px rgba(var(--accent-rgb),0.2)}
+
+.op-label{
+  font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:5px;
+  color:var(--accent);margin-bottom:10px;
+}
+.platoon-1 .op-label{color:var(--p1)}
+.platoon-2 .op-label{color:var(--p2)}
+.platoon-3 .op-label{color:var(--p3)}
+.platoon-4 .op-label{color:var(--p4)}
+
+.op-rank{font-family:'Black Han Sans',sans-serif;font-size:2.3rem;line-height:1.05;margin-bottom:8px}
+.op-names{display:flex;flex-direction:column;gap:4px}
+.op-chzzk{
+  font-family:'Noto Sans KR',sans-serif;font-weight:700;
+  font-size:1.85rem;color:var(--text-primary);line-height:1.25;
+}
+.op-chzzk::before{
+  content:'CHZZK';font-family:'Bebas Neue',sans-serif;
+  font-size:.9rem;letter-spacing:2px;color:var(--accent);
+  padding:3px 10px;background:var(--accent-dim);border-radius:4px;
+  vertical-align:middle;margin-right:10px;
+}
+.platoon-1 .op-chzzk::before{color:var(--p1);background:rgba(var(--p1-rgb),.15)}
+.platoon-2 .op-chzzk::before{color:var(--p2);background:rgba(var(--p2-rgb),.15)}
+.platoon-3 .op-chzzk::before{color:var(--p3);background:rgba(var(--p3-rgb),.15)}
+.platoon-4 .op-chzzk::before{color:var(--p4);background:rgba(var(--p4-rgb),.15)}
+
+.op-pubg{
+  font-family:ui-monospace,'SF Mono',Consolas,monospace;
+  font-size:1.5rem;color:var(--text-secondary);letter-spacing:.5px;
+  line-height:1.25;
+}
+.op-pubg::before{
+  content:'PUBG';font-family:'Bebas Neue',sans-serif;
+  font-size:.9rem;letter-spacing:2px;color:var(--text-tertiary);
+  padding:3px 10px;background:rgba(255,255,255,.08);border-radius:4px;
+  vertical-align:middle;margin-right:10px;
+}
+
+/* 조교 — 훈련병 리스트 */
+.instructor-card .trainee-list{
+  margin-top:16px;padding-top:14px;border-top:1px dashed rgba(var(--accent-rgb),0.3);
+  display:flex;flex-direction:column;gap:7px;
+}
+.platoon-1 .instructor-card .trainee-list{border-color:rgba(var(--p1-rgb),0.3)}
+.platoon-2 .instructor-card .trainee-list{border-color:rgba(var(--p2-rgb),0.3)}
+.platoon-3 .instructor-card .trainee-list{border-color:rgba(var(--p3-rgb),0.3)}
+.platoon-4 .instructor-card .trainee-list{border-color:rgba(var(--p4-rgb),0.3)}
+.trainee-row{display:flex;align-items:baseline;gap:14px;font-size:1.15rem;flex-wrap:nowrap}
+.trainee-row .t-rank{color:var(--text-tertiary);font-weight:700;font-family:'Black Han Sans',sans-serif;min-width:70px;font-size:1.15rem}
+.trainee-row .t-chzzk{color:var(--text-primary);font-weight:700;font-size:1.25rem;min-width:140px}
+.trainee-row .t-pubg{font-family:ui-monospace,'SF Mono',Consolas,monospace;color:var(--text-secondary);font-size:1.1rem}
+.trainee-empty{color:var(--text-tertiary);font-size:1rem;font-style:italic;padding:6px 0}
+
+/* ================ OVERLAY MODE ================ */
+body.overlay-mode,html.overlay-mode{background:transparent !important;margin:0;padding:0;overflow:hidden}
+body.overlay-mode .generator{display:none}
+body.overlay-mode #overlayView{display:block;width:100vw;height:100vh;position:fixed;inset:0}
+#overlayView{display:none}
+body.overlay-mode .canvas{transform:scale(calc(100vw / 1920))}
+
+/* ================ GENERATOR ================ */
+.nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;border-bottom:1px solid var(--border);
+  background:rgba(16,13,32,.85);backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:10;
+}
+.nav-back{font-size:.85rem;color:var(--text-secondary);text-decoration:none;padding:7px 14px;border:1px solid var(--border);border-radius:6px;transition:all .2s}
+.nav-back:hover{color:var(--accent);border-color:var(--accent)}
+.nav-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:3px;
+  background:linear-gradient(135deg,#c084ff,#f472b6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.nav-badge{font-size:.7rem;padding:4px 10px;background:var(--accent-dim);color:var(--accent);border:1px solid rgba(var(--accent-rgb),.3);border-radius:4px;font-weight:700;letter-spacing:1px}
+
+.generator{max-width:1400px;margin:0 auto;padding:40px 24px 80px}
+.hero{text-align:center;margin-bottom:36px}
+.hero h1{font-family:'Black Han Sans',sans-serif;font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.2;margin-bottom:8px;background:linear-gradient(135deg,#c084ff,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--text-secondary);font-size:.9rem}
+
+.layout{display:grid;grid-template-columns:420px 1fr;gap:28px;align-items:start}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px}
+.panel-title{font-family:'Black Han Sans',sans-serif;font-size:1.05rem;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+
+.role-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
+.role-tab{padding:14px 8px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;transition:all .15s;text-align:center;font-weight:700;font-size:.85rem}
+.role-tab:hover{border-color:var(--border-hover);color:var(--text-primary)}
+.role-tab.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.3) inset}
+.role-tab .ico{font-size:1.3rem;display:block;margin-bottom:3px}
+
+.field{margin-bottom:16px}
+.field-label{font-size:.75rem;color:var(--text-secondary);margin-bottom:6px;font-weight:600;letter-spacing:.5px}
+.field-input,.field-select{width:100%;padding:11px 14px;background:var(--bg-dark);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-family:inherit;font-size:.9rem;transition:border-color .15s}
+.field-input:focus,.field-select:focus{outline:none;border-color:var(--accent)}
+.field-input::placeholder{color:var(--text-tertiary)}
+
+.scale-row{display:flex;align-items:center;gap:12px}
+.scale-row input[type=range]{flex:1;accent-color:var(--accent)}
+.scale-val{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--accent);min-width:50px;text-align:right}
+
+.btn{padding:12px 20px;border:none;border-radius:8px;font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .15s}
+.btn-primary{background:linear-gradient(135deg,#c084ff,#f472b6);color:#fff;width:100%;box-shadow:0 4px 16px rgba(var(--accent-rgb),.25)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(var(--accent-rgb),.35)}
+.btn-ghost{background:var(--bg3);color:var(--text-secondary);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text-primary);border-color:var(--border-hover)}
+.btn-row{display:flex;gap:8px;margin-top:8px}
+
+.preview-wrap{
+  position:relative;width:100%;aspect-ratio:16/9;
+  background:
+    linear-gradient(45deg,rgba(255,255,255,.03) 25%,transparent 25%),
+    linear-gradient(-45deg,rgba(255,255,255,.03) 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,rgba(255,255,255,.03) 75%),
+    linear-gradient(-45deg,transparent 75%,rgba(255,255,255,.03) 75%);
+  background-size:24px 24px;background-position:0 0,0 12px,12px -12px,12px 0;
+  background-color:#0a0a10;
+  border-radius:10px;border:1px dashed var(--border);overflow:hidden;
+}
+.preview-wrap::after{content:'1920 × 1080';position:absolute;bottom:8px;right:10px;font-family:'Bebas Neue',sans-serif;font-size:.75rem;color:var(--text-tertiary);letter-spacing:2px;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:3px}
+.preview-wrap .canvas{position:absolute;top:0;left:0}
+
+.url-box{margin-top:16px;background:var(--bg-dark);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:.78rem;color:var(--accent);word-break:break-all;line-height:1.5;max-height:120px;overflow-y:auto}
+.url-box.empty{color:var(--text-tertiary);font-style:italic}
+
+.saved{margin-top:24px}
+.saved-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg-dark);border-radius:8px;margin-bottom:6px;border:1px solid var(--border)}
+.saved-info{font-size:.85rem}
+.saved-info .role{color:var(--accent);font-weight:700;margin-right:6px}
+.saved-info .nick{font-family:ui-monospace,Consolas,monospace;color:var(--text-primary)}
+.saved-info .meta{color:var(--text-tertiary);font-size:.72rem;margin-left:6px}
+.saved-actions{display:flex;gap:6px}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:1px solid var(--accent);padding:10px 24px;border-radius:8px;font-weight:700;font-size:.85rem;z-index:3000;transition:transform .3s;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<div id="overlayView">
+  <div class="canvas" id="overlayCanvas"></div>
+</div>
+
+<div class="generator">
+<div class="nav" style="margin:-40px -24px 24px;border-radius:0;">
+  <a class="nav-back" href="/overlay.html">← 오버레이 도구</a>
+  <div class="nav-title">V신교대 OVERLAY · 1920×1080</div>
+  <div class="nav-badge">V-SHINGYO</div>
+</div>
+
+<div class="hero">
+  <h1>V신교대 오버레이 생성기</h1>
+  <p>역할을 선택하고 정보를 입력하면 <b>1920×1080 OBS 브라우저 소스</b>용 URL이 생성됩니다</p>
+</div>
+
+<div class="layout">
+  <div class="panel">
+    <div class="panel-title">📝 정보 입력</div>
+
+    <div class="field">
+      <div class="field-label">역할</div>
+      <div class="role-tabs">
+        <div class="role-tab active" data-role="trainee"><span class="ico">🎖️</span>훈련병</div>
+        <div class="role-tab" data-role="instructor"><span class="ico">🏅</span>조교</div>
+        <div class="role-tab" data-role="officer"><span class="ico">⭐</span>간부</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">계급</div>
+      <select class="field-select" id="fRank"></select>
+    </div>
+
+    <div class="field">
+      <div class="field-label">치지직 닉네임 *</div>
+      <input class="field-input" id="fChzzk" placeholder="치지직 채널 닉네임">
+    </div>
+
+    <div class="field">
+      <div class="field-label">배그 닉네임 *</div>
+      <input class="field-input" id="fPubg" placeholder="인게임 닉네임">
+    </div>
+
+    <div class="field" id="fldPlatoon">
+      <div class="field-label">소대</div>
+      <select class="field-select" id="fPlatoon">
+        <option value="1">1소대 (보라)</option>
+        <option value="2">2소대 (시안)</option>
+      </select>
+    </div>
+
+    <div class="field" id="fldSquad">
+      <div class="field-label">분대</div>
+      <select class="field-select" id="fSquad">
+        <option value="1">1분대</option>
+        <option value="2">2분대</option>
+      </select>
+    </div>
+
+    <div class="field hidden" id="fldDuty">
+      <div class="field-label">직책</div>
+      <select class="field-select" id="fDuty">
+        <option>대대장</option><option>중대장</option><option>인사장교</option>
+        <option>보급관</option><option>소대장</option>
+      </select>
+    </div>
+
+    <div class="field hidden" id="fldOfficerPlatoon">
+      <div class="field-label">담당 소대 (소대장 전용)</div>
+      <select class="field-select" id="fOfficerPlatoon">
+        <option value="1">1소대</option>
+        <option value="2">2소대</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-label">크기</div>
+      <div class="scale-row">
+        <input type="range" id="fScale" min="0.7" max="1.5" step="0.05" value="1">
+        <div class="scale-val" id="scaleVal">1.00×</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveAndGenerate()">등록 & URL 발급</button>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="copyUrl()" style="flex:1">📋 URL 복사</button>
+      <button class="btn btn-ghost" onclick="openOverlay()" style="flex:1">🖥️ 미리보기 열기</button>
+    </div>
+
+    <div class="saved">
+      <div class="panel-title" style="font-size:.9rem;margin-bottom:10px">📋 등록된 목록</div>
+      <div id="savedList"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">👁️ 실시간 미리보기 (1920×1080 스케일)</div>
+    <div class="preview-wrap" id="previewWrap">
+      <div class="canvas" id="previewCanvas"></div>
+    </div>
+    <div class="url-box empty" id="urlBox">여기에 발급된 URL이 표시됩니다</div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = '/api/vshingyo';
+const POLL_INTERVAL = 5000;  // 조교 오버레이 폴링 간격 (ms)
+
+const RANKS = {
+  trainee: ['훈련병'],
+  instructor: ['이등병','일병','상병','병장'],
+  officer: ['하사','상사','중위','대위','중령']
+};
+const DUTIES = ['대대장','중대장','인사장교','보급관','소대장'];
+const PLATOON_LABEL = {1:'1소대',2:'2소대'};
+const SQUAD_LABEL = {1:'1분대',2:'2분대'};
+const PLATOON_COLOR = {1:'p1',2:'p2'};   // 1소대=보라, 2소대=시안
+
+// 메모리 캐시 (generator 미리보기에서 조교 카드 렌더용)
+let _cache = {trainees:[],instructors:[],officers:[]};
+function getStore(){return _cache;}
+
+async function fetchAll(){
+  try{
+    const r = await fetch(API_BASE+'/all');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    _cache = await r.json();
+    return _cache;
+  }catch(e){
+    console.error('fetchAll 실패',e);
+    return _cache;
+  }
+}
+async function fetchPlatoonTrainees(platoon){
+  try{
+    const r = await fetch(API_BASE+'/platoon/'+platoon+'/trainees');
+    if(!r.ok) return [];
+    return await r.json();
+  }catch(e){return [];}
+}
+async function fetchSquadTrainees(platoon, squad){
+  try{
+    const r = await fetch(API_BASE+'/platoon/'+platoon+'/squad/'+squad+'/trainees');
+    if(!r.ok) return [];
+    return await r.json();
+  }catch(e){return [];}
+}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function qs(obj){return Object.entries(obj).filter(([k,v])=>v!==undefined&&v!==null&&v!=='').map(([k,v])=>`${k}=${encodeURIComponent(v)}`).join('&');}
+function getQuery(){const p={};new URLSearchParams(location.search).forEach((v,k)=>p[k]=v);return p;}
+
+let currentRole='trainee';
+
+function setRole(r){
+  currentRole=r;
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.toggle('active',t.dataset.role===r));
+  const sel=document.getElementById('fRank');
+  sel.innerHTML=RANKS[r].map(rk=>`<option>${rk}</option>`).join('');
+  sel.disabled=(r==='trainee');
+  // 소대/분대는 훈련병·조교만
+  document.getElementById('fldPlatoon').classList.toggle('hidden',r==='officer');
+  document.getElementById('fldSquad').classList.toggle('hidden',r==='officer');
+  document.getElementById('fldDuty').classList.toggle('hidden',r!=='officer');
+  updateOfficerPlatoonVisibility();
+  updatePreview();
+}
+
+function updateOfficerPlatoonVisibility(){
+  const isSodaejang = (currentRole==='officer' && document.getElementById('fDuty').value==='소대장');
+  document.getElementById('fldOfficerPlatoon').classList.toggle('hidden', !isSodaejang);
+}
+
+function readForm(){
+  const role=currentRole;
+  const duty=role==='officer'?document.getElementById('fDuty').value:null;
+  let platoon=null;
+  if(role==='trainee'||role==='instructor'){
+    platoon=parseInt(document.getElementById('fPlatoon').value,10);
+  }else if(role==='officer' && duty==='소대장'){
+    platoon=parseInt(document.getElementById('fOfficerPlatoon').value,10);
+  }
+  const squad=(role==='trainee'||role==='instructor')
+    ? parseInt(document.getElementById('fSquad').value,10)
+    : null;
+  return{
+    role,rank:document.getElementById('fRank').value,
+    chzzk:document.getElementById('fChzzk').value.trim(),
+    pubg:document.getElementById('fPubg').value.trim(),
+    platoon, squad, duty,
+    scale:parseFloat(document.getElementById('fScale').value)
+  };
+}
+
+async function saveAndGenerate(){
+  const f=readForm();
+  if(!f.chzzk||!f.pubg){toast('치지직 닉네임과 배그 닉네임을 모두 입력하세요');return;}
+  try{
+    let endpoint, body;
+    if(f.role==='trainee'){
+      endpoint='/trainee';
+      body={platoon:f.platoon,squad:f.squad,rank:f.rank,chzzk:f.chzzk,pubg:f.pubg,scale:f.scale};
+    }else if(f.role==='instructor'){
+      endpoint='/instructor';
+      body={platoon:f.platoon,squad:f.squad,rank:f.rank,chzzk:f.chzzk,pubg:f.pubg,scale:f.scale};
+    }else{
+      endpoint='/officer';
+      body={rank:f.rank,chzzk:f.chzzk,pubg:f.pubg,duty:f.duty,platoon:f.platoon,scale:f.scale};
+    }
+    const r = await fetch(API_BASE+endpoint,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    if(!r.ok){const t=await r.text();throw new Error(t||'HTTP '+r.status);}
+    await fetchAll();
+    document.getElementById('urlBox').textContent=buildUrl(f);
+    document.getElementById('urlBox').classList.remove('empty');
+    renderSaved();
+    updatePreview();
+    toast('등록 완료 (서버 저장됨)');
+  }catch(e){
+    toast('등록 실패: '+e.message);
+  }
+}
+
+function buildUrl(f){
+  const p={role:f.role,rank:f.rank,chzzk:f.chzzk,pubg:f.pubg,scale:f.scale};
+  if(f.platoon)p.platoon=f.platoon;
+  if(f.squad)p.squad=f.squad;
+  if(f.duty)p.duty=f.duty;
+  return `${location.origin}/vshingyo.html?view=overlay&${qs(p)}`;
+}
+
+function copyUrl(){
+  const t=document.getElementById('urlBox').textContent;
+  if(!t||t.startsWith('여기에')){toast('먼저 URL을 발급하세요');return;}
+  navigator.clipboard.writeText(t).then(()=>toast('URL 복사됨'));
+}
+function openOverlay(){
+  const t=document.getElementById('urlBox').textContent;
+  if(!t||t.startsWith('여기에')){toast('먼저 URL을 발급하세요');return;}
+  window.open(t,'_blank');
+}
+
+function renderSaved(){
+  const s=getStore();
+  const items=[
+    ...s.trainees.map(t=>({role:'훈련병',...t})),
+    ...s.instructors.map(i=>({role:'조교',...i})),
+    ...s.officers.map(o=>({role:'간부',...o}))
+  ];
+  const el=document.getElementById('savedList');
+  if(items.length===0){el.innerHTML='<div style="color:var(--text-tertiary);font-size:.8rem;padding:10px;text-align:center">아직 등록된 오버레이가 없습니다</div>';return;}
+  el.innerHTML=items.map(it=>{
+    let meta;
+    if(it.role==='훈련병'||it.role==='조교'){
+      meta=`${PLATOON_LABEL[it.platoon]} ${SQUAD_LABEL[it.squad]||''} · ${it.rank}`;
+    }else{
+      // 간부
+      meta=it.duty==='소대장'&&it.platoon
+        ? `${PLATOON_LABEL[it.platoon]} ${it.duty} · ${it.rank}`
+        : `${it.duty} · ${it.rank}`;
+    }
+    const key=JSON.stringify({role:it.role,chzzk:it.chzzk,platoon:it.platoon||null,duty:it.duty||null});
+    return `<div class="saved-item">
+      <div class="saved-info"><span class="role">${it.role}</span><span class="nick">${it.chzzk}</span><span class="meta">${meta} · ${it.pubg}</span></div>
+      <div class="saved-actions">
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:.72rem" onclick='copyItemUrl(${JSON.stringify(it)})'>URL</button>
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:.72rem;color:var(--danger)" onclick='removeItem(${JSON.stringify(key)})'>✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function copyItemUrl(it){
+  const role=({훈련병:'trainee',조교:'instructor',간부:'officer'})[it.role];
+  const f={role,rank:it.rank,chzzk:it.chzzk,pubg:it.pubg,platoon:it.platoon,squad:it.squad,duty:it.duty,scale:it.scale};
+  navigator.clipboard.writeText(buildUrl(f)).then(()=>toast('URL 복사됨: '+it.chzzk));
+}
+async function removeItem(keyJson){
+  const key=JSON.parse(keyJson);
+  let endpoint;
+  if(key.role==='훈련병')endpoint='/trainee/'+encodeURIComponent(key.chzzk);
+  else if(key.role==='조교')endpoint='/instructor/'+encodeURIComponent(key.chzzk);
+  else endpoint='/officer/'+encodeURIComponent(key.chzzk);
+  try{
+    const r = await fetch(API_BASE+endpoint,{method:'DELETE'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    await fetchAll();
+    renderSaved();
+    updatePreview();
+    toast('삭제됨');
+  }catch(e){toast('삭제 실패: '+e.message);}
+}
+
+// ================ 카드 렌더 ================
+function renderCanvasContent(targetCanvas, f, store){
+  const scale=f.scale||1;
+  targetCanvas.innerHTML=`<div class="card-slot pos-top-left" style="--user-scale:${scale}">
+    <div class="card-inner">${renderCard(f,store)}</div>
+  </div>`;
+}
+
+function renderCard(f, store){
+  if(f.role==='trainee') return cardTrainee(f);
+  if(f.role==='instructor') return cardInstructor(f,store);
+  return cardOfficer(f);
+}
+
+function fullPlatoonLabel(platoon, squad){
+  const p=PLATOON_LABEL[platoon]||'';
+  const s=squad?SQUAD_LABEL[squad]:'';
+  return s?`${p} ${s}`:p;
+}
+
+function cardTrainee(f){
+  const pc=f.platoon?`platoon-${f.platoon}`:'';
+  const label=fullPlatoonLabel(f.platoon,f.squad);
+  return `<div class="overlay-panel trainee-card ${pc}">
+    <div class="op-label">${label}</div>
+    <div class="op-rank">${f.rank||'훈련병'}</div>
+    <div class="op-names">
+      <div class="op-chzzk">${f.chzzk||'—'}</div>
+      <div class="op-pubg">${f.pubg||'—'}</div>
+    </div>
+  </div>`;
+}
+function cardInstructor(f, store){
+  const pc=f.platoon?`platoon-${f.platoon}`:'';
+  const label=fullPlatoonLabel(f.platoon,f.squad);
+  const trainees=((store&&store.trainees)||[])
+    .filter(t=>t.platoon===f.platoon && t.squad===f.squad);
+  const list=trainees.length
+    ? trainees.map(t=>`<div class="trainee-row"><span class="t-rank">${t.rank}</span><span class="t-chzzk">${t.chzzk}</span><span class="t-pubg">${t.pubg}</span></div>`).join('')
+    : `<div class="trainee-empty">아직 등록된 훈련병 없음</div>`;
+  return `<div class="overlay-panel instructor-card ${pc}">
+    <div class="op-label">${label} · 조교</div>
+    <div class="op-rank">${f.rank||'병장'}</div>
+    <div class="op-names">
+      <div class="op-chzzk">${f.chzzk||'—'}</div>
+      <div class="op-pubg">${f.pubg||'—'}</div>
+    </div>
+    <div class="trainee-list">${list}</div>
+  </div>`;
+}
+function cardOfficer(f){
+  // 소대장만 소대 색상, 나머지는 네온 보라 기본
+  const isSodaejang = (f.duty==='소대장' && f.platoon);
+  const pc=isSodaejang?`platoon-${f.platoon}`:'';
+  const label=isSodaejang
+    ? `${PLATOON_LABEL[f.platoon]} · ${f.duty}`
+    : (f.duty||'대대장');
+  return `<div class="overlay-panel officer-card ${pc}">
+    <div class="op-label">${label}</div>
+    <div class="op-rank">${f.rank||'중령'}</div>
+    <div class="op-names">
+      <div class="op-chzzk">${f.chzzk||'—'}</div>
+      <div class="op-pubg">${f.pubg||'—'}</div>
+    </div>
+  </div>`;
+}
+
+function fitPreviewCanvas(){
+  const wrap=document.getElementById('previewWrap');
+  const canvas=document.getElementById('previewCanvas');
+  if(!wrap||!canvas)return;
+  canvas.style.transform=`scale(${wrap.clientWidth/1920})`;
+}
+function updatePreview(){
+  const f=readForm();
+  renderCanvasContent(document.getElementById('previewCanvas'), f, getStore());
+  fitPreviewCanvas();
+}
+
+async function renderOverlayFromQuery(){
+  const p=getQuery();
+  if(p.view!=='overlay') return false;
+  document.documentElement.classList.add('overlay-mode');
+  document.body.classList.add('overlay-mode');
+  const f={
+    role:p.role,rank:p.rank,
+    chzzk:p.chzzk||p.nick||'',
+    pubg:p.pubg||'',
+    platoon:p.platoon?parseInt(p.platoon,10):null,
+    squad:p.squad?parseInt(p.squad,10):null,
+    duty:p.duty,scale:parseFloat(p.scale||'1.0')
+  };
+
+  async function draw(){
+    if(f.role==='instructor' && f.platoon && f.squad){
+      _cache.trainees = await fetchSquadTrainees(f.platoon, f.squad);
+    }
+    renderCanvasContent(document.getElementById('overlayCanvas'), f, getStore());
+  }
+  await draw();
+
+  // 조교 오버레이: 5초 간격 폴링
+  if(f.role==='instructor'){
+    setInterval(draw, POLL_INTERVAL);
+  }
+  return true;
+}
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+  if(await renderOverlayFromQuery()) return;
+  document.querySelectorAll('.role-tab').forEach(t=>{
+    t.addEventListener('click',()=>setRole(t.dataset.role));
+  });
+  ['fRank','fChzzk','fPubg','fPlatoon','fSquad','fDuty','fOfficerPlatoon'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',updatePreview);
+    document.getElementById(id).addEventListener('change',updatePreview);
+  });
+  document.getElementById('fDuty').addEventListener('change',updateOfficerPlatoonVisibility);
+  document.getElementById('fScale').addEventListener('input',e=>{
+    document.getElementById('scaleVal').textContent=parseFloat(e.target.value).toFixed(2)+'×';
+    updatePreview();
+  });
+  window.addEventListener('resize',fitPreviewCanvas);
+  setRole('trainee');
+  await fetchAll();
+  renderSaved();
+  updatePreview();
+});
+</script>
+</body>
+</html>

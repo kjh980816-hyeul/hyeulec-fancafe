@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>대회 오버레이</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bebas+Neue&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:transparent;overflow:hidden;width:1920px;height:1080px;font-family:'Noto Sans KR',sans-serif;color:#fff}
+body{position:relative}
+
+/* 1920x1080 고정, viewport 맞춤 */
+#stage{position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:top left}
+
+/* ===== 킬피드 (우상단) ===== */
+.killfeed{position:absolute;top:40px;right:40px;display:flex;flex-direction:column;gap:10px;align-items:flex-end;width:520px}
+.kill-card{
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(90deg,rgba(11,13,18,.92),rgba(22,26,36,.88));
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:10px 14px;
+  min-width:380px;max-width:520px;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+  animation:slideIn .35s cubic-bezier(.16,1,.3,1);
+  font-size:16px;
+}
+.kill-card.fade{animation:fadeOut .45s forwards}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeOut{to{transform:translateX(60px);opacity:0}}
+
+.player{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.player.killer{justify-content:flex-end}
+.player.victim{justify-content:flex-start;opacity:.7}
+.pimg{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid currentColor;background:#1b2030;flex-shrink:0}
+.pname{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pteam{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;opacity:.75}
+
+.weapon{
+  padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.08);
+  font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1.5px;color:#f0c832;
+  flex-shrink:0;
+}
+.arrow{font-size:18px;color:#c084ff;opacity:.9;flex-shrink:0}
+
+/* ===== 생존 카운트 (좌상단) ===== */
+.alive{
+  position:absolute;top:40px;left:40px;
+  background:linear-gradient(135deg,rgba(11,13,18,.92),rgba(22,26,36,.88));
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;padding:16px 24px;
+  display:none;align-items:center;gap:20px;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+.alive.on{display:flex}
+.alive-block{text-align:center}
+.alive-num{font-family:'Bebas Neue',sans-serif;font-size:42px;line-height:1;background:linear-gradient(135deg,#c084ff,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.alive-lbl{font-size:11px;letter-spacing:2px;color:#8590a6;margin-top:4px;text-transform:uppercase}
+.alive-divider{width:1px;height:40px;background:rgba(255,255,255,.1)}
+
+/* ===== 상태표시 (숨김, 디버그) ===== */
+.status{position:absolute;bottom:8px;right:12px;font-size:10px;color:rgba(255,255,255,.3);font-family:ui-monospace,monospace}
+.status.ok{color:rgba(46,196,106,.6)}
+.status.err{color:rgba(230,57,70,.7)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="killfeed" id="killfeed"></div>
+
+  <div class="alive" id="alive">
+    <div class="alive-block">
+      <div class="alive-num" id="aliveTeams">—</div>
+      <div class="alive-lbl">TEAMS</div>
+    </div>
+    <div class="alive-divider"></div>
+    <div class="alive-block">
+      <div class="alive-num" id="alivePlayers">—</div>
+      <div class="alive-lbl">ALIVE</div>
+    </div>
+  </div>
+
+  <div class="status" id="status">연결 중...</div>
+</div>
+
+<script>
+(() => {
+  const qs = new URLSearchParams(location.search);
+  const TID = qs.get('tid');
+  if (!TID) { document.getElementById('status').textContent='tid 없음'; return; }
+
+  const KILLFEED_TTL = 6000;
+  const stage = document.getElementById('stage');
+  const killfeed = document.getElementById('killfeed');
+  const status = document.getElementById('status');
+
+  // 1920x1080 → viewport 맞춤 스케일
+  function fit(){
+    const sx = window.innerWidth/1920;
+    const sy = window.innerHeight/1080;
+    const s = Math.min(sx,sy);
+    stage.style.transform = `scale(${s})`;
+  }
+  window.addEventListener('resize', fit); fit();
+
+  // 매핑 테이블
+  let teams = new Map();   // teamId -> team
+  let teamByNum = new Map(); // teamNumber -> team
+  let players = new Map(); // pubgNick (lower) -> {player, team}
+  let playersByNorm = new Map(); // normalized pubgNick (대시/공백/_ 제거) -> {player, team}
+
+  const norm = s => (s||'').toLowerCase().replace(/[\s\-_]+/g,'');
+
+  async function loadMapping(){
+    try{
+      const r = await fetch(`/api/tournament/${TID}/bundle`);
+      if (!r.ok) throw new Error('bundle '+r.status);
+      const b = await r.json();
+      teams.clear(); teamByNum.clear(); players.clear(); playersByNorm.clear();
+      (b.teams||[]).forEach(t => { teams.set(t.id,t); teamByNum.set(t.teamNumber,t); });
+      (b.players||[]).forEach(p => {
+        const team = teams.get(p.teamId);
+        const entry = { player:p, team };
+        players.set(p.pubgNick.toLowerCase(), entry);
+        playersByNorm.set(norm(p.pubgNick), entry);
+      });
+      console.log(`[mapping] teams=${teams.size} players=${players.size}`);
+    }catch(e){ console.warn('mapping load failed', e); }
+  }
+
+  // Levenshtein 거리 기반 유사도 (0~1, 1이 동일)
+  function similarity(a, b){
+    if (a === b) return 1;
+    if (!a.length || !b.length) return 0;
+    const m = a.length, n = b.length;
+    const dp = Array.from({length:m+1}, () => new Array(n+1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++){
+      dp[i][j] = a[i-1] === b[j-1]
+        ? dp[i-1][j-1]
+        : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+    }
+    return 1 - dp[m][n] / Math.max(m, n);
+  }
+
+  function lookupPlayer(pubgNick){
+    if (!pubgNick) return null;
+    // 1) 완전 소문자 일치
+    const exact = players.get(pubgNick.toLowerCase());
+    if (exact) return exact;
+    // 2) 정규화(대시/언더스코어/공백 제거) 일치
+    const nkey = norm(pubgNick);
+    const byNorm = playersByNorm.get(nkey);
+    if (byNorm) return byNorm;
+    // 3) Levenshtein 유사도 >= 0.6 중 최고
+    let best = null, bestScore = 0.6;
+    for (const [k, v] of playersByNorm){
+      const s = similarity(nkey, k);
+      if (s > bestScore){ best = v; bestScore = s; }
+    }
+    return best;
+  }
+  function lookupTeamByNum(n){
+    return teamByNum.get(parseInt(n)) || null;
+  }
+
+  function resolveActor(input){
+    // input can be: {nick} or {teamNumber} or {nick, teamNumber}
+    const byNick = input.nick ? lookupPlayer(input.nick) : null;
+    const team = byNick ? byNick.team : (input.teamNumber!=null ? lookupTeamByNum(input.teamNumber) : null);
+    const displayName = byNick ? byNick.player.chzzkNick : (input.nick || (team?team.name:'?'));
+    const teamLabel = team ? (team.teamNumber!=null?('#'+team.teamNumber+' '+team.name):team.name) : (input.teamNumber!=null?('#'+input.teamNumber):'');
+    const color = team ? (team.color||'#c084ff') : '#8590a6';
+    const profile = byNick ? byNick.player.profileImg : (team ? team.logoUrl : null);
+    return { displayName, teamLabel, color, profile };
+  }
+
+  function renderKill(ev){
+    const killer = resolveActor({nick:ev.killer, teamNumber:ev.killerTeam});
+    const victim = resolveActor({nick:ev.victim, teamNumber:ev.victimTeam});
+    const weapon = ev.weapon || '';
+
+    const card = document.createElement('div');
+    card.className = 'kill-card';
+    card.innerHTML = `
+      <div class="player killer" style="color:${killer.color}">
+        <div style="text-align:right;min-width:0">
+          <div class="pname">${esc(killer.displayName)}</div>
+          <div class="pteam">${esc(killer.teamLabel)}</div>
+        </div>
+        ${killer.profile?`<img class="pimg" src="${killer.profile}" onerror="this.remove()">`:''}
+      </div>
+      ${weapon?`<div class="weapon">${esc(weapon)}</div>`:'<div class="arrow">▶</div>'}
+      <div class="player victim" style="color:${victim.color}">
+        ${victim.profile?`<img class="pimg" src="${victim.profile}" onerror="this.remove()">`:''}
+        <div style="min-width:0">
+          <div class="pname">${esc(victim.displayName)}</div>
+          <div class="pteam">${esc(victim.teamLabel)}</div>
+        </div>
+      </div>`;
+    killfeed.prepend(card);
+    while (killfeed.children.length > 8) killfeed.lastChild.remove();
+    setTimeout(() => {
+      card.classList.add('fade');
+      setTimeout(() => card.remove(), 500);
+    }, KILLFEED_TTL);
+  }
+
+  function renderAlive(ev){
+    const el = document.getElementById('alive');
+    if (ev.teams!=null) document.getElementById('aliveTeams').textContent = ev.teams;
+    if (ev.players!=null) document.getElementById('alivePlayers').textContent = ev.players;
+    el.classList.add('on');
+  }
+
+  function handleEvent(ev){
+    switch(ev.type){
+      case 'kill': return renderKill(ev);
+      case 'alive': return renderAlive(ev);
+      case 'clear': killfeed.innerHTML=''; return;
+      default: console.log('unknown event', ev);
+    }
+  }
+
+  function esc(s){return (s||'').toString().replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))}
+
+  // ===== WebSocket =====
+  let ws, retry = 0;
+  function connect(){
+    const proto = location.protocol==='https:'?'wss:':'ws:';
+    const url = `${proto}//${location.host}/ws/tournament/${TID}/overlay`;
+    ws = new WebSocket(url);
+    ws.onopen = ()=>{ retry=0; status.textContent='● 연결됨'; status.className='status ok'; };
+    ws.onmessage = (e)=>{
+      try{ handleEvent(JSON.parse(e.data)); }
+      catch(err){ console.warn('parse',err); }
+    };
+    ws.onclose = ()=>{
+      status.textContent='연결 끊김, 재시도'; status.className='status err';
+      retry++;
+      setTimeout(connect, Math.min(5000, 500*retry));
+    };
+    ws.onerror = ()=>{ ws.close(); };
+  }
+
+  (async () => {
+    await loadMapping();
+    setInterval(loadMapping, 30000); // 30초마다 매핑 갱신
+    connect();
+  })();
+})();
+</script>
+</body>
+</html>

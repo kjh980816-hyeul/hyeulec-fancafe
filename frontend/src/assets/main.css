@@ -1,0 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+:root {
+  --black: #13150f;
+  --dark: #1b1e16;
+  --card: #22251c;
+  --border: rgba(255,255,255,0.09);
+  --border-hover: rgba(255,255,255,0.18);
+  --sand: #d4c27e;
+  --sand-dim: rgba(212,194,126,0.14);
+  --sand-border: rgba(212,194,126,0.32);
+  --white: #f0ede5;
+  --grey: #7c7c72;
+  --grey-light: #acacA2;
+  --red: #c85050;
+  --r: 16px;
+  --r-sm: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--black);
+  color: var(--white);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+#app {
+  min-height: 100vh;
+}

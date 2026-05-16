@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.fancafe.domain.board.BoardMapper">
+
+    <resultMap id="BoardResultMap" type="com.fancafe.domain.board.model.BoardResponse$Info">
+        <id     property="id"           column="id"/>
+        <result property="name"         column="name"/>
+        <result property="slug"         column="slug"/>
+        <result property="description"  column="description"/>
+        <result property="requiresAdmin" column="requires_admin"/>
+        <result property="sortOrder"    column="sort_order"/>
+    </resultMap>
+
+    <!-- 전체 게시판 목록 -->
+    <select id="findAll" resultMap="BoardResultMap">
+        SELECT * FROM boards
+        ORDER BY sort_order ASC
+    </select>
+
+    <!-- slug로 조회 -->
+    <select id="findBySlug" parameterType="String" resultMap="BoardResultMap">
+        SELECT * FROM boards
+        WHERE slug = #{slug}
+    </select>
+
+    <!-- ID로 조회 -->
+    <select id="findById" parameterType="Long" resultMap="BoardResultMap">
+        SELECT * FROM boards
+        WHERE id = #{id}
+    </select>
+
+</mapper>

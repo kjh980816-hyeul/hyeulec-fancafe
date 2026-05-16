@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.fancafe.domain.post.PostMapper">
+
+    <resultMap id="SummaryResultMap" type="com.fancafe.domain.post.model.PostResponse$Summary">
+        <id     property="id"           column="id"/>
+        <result property="title"        column="title"/>
+        <result property="nickname"     column="nickname"/>
+        <result property="viewCount"    column="view_count"/>
+        <result property="likeCount"    column="like_count"/>
+        <result property="commentCount" column="comment_count"/>
+        <result property="createdAt"    column="created_at"/>
+        <result property="imageUrl"     column="image_url"/>
+    </resultMap>
+
+    <resultMap id="DetailResultMap" type="com.fancafe.domain.post.model.PostResponse$Detail">
+        <id     property="id"           column="id"/>
+        <result property="boardId"      column="board_id"/>
+        <result property="userId"       column="user_id"/>
+        <result property="title"        column="title"/>
+        <result property="content"      column="content"/>
+        <result property="nickname"     column="nickname"/>
+        <result property="profileImage" column="profile_image"/>
+        <result property="viewCount"    column="view_count"/>
+        <result property="likeCount"    column="like_count"/>
+        <result property="commentCount" column="comment_count"/>
+        <result property="createdAt"    column="created_at"/>
+        <result property="updatedAt"    column="updated_at"/>
+        <result property="imageUrl"     column="image_url"/>
+    </resultMap>
+
+    <!-- 게시글 목록 (페이징) -->
+    <select id="findAllByBoardId" resultMap="SummaryResultMap">
+        SELECT
+            p.id,
+            p.title,
+            p.image_url,
+            u.nickname,
+            p.view_count,
+            p.like_count,
+            p.comment_count,
+            p.created_at
+        FROM posts p
+                 JOIN users u ON p.user_id = u.id
+        WHERE p.board_id = #{boardId}
+        ORDER BY p.created_at DESC
+            LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 게시글 총 개수 -->
+    <select id="countByBoardId" parameterType="Long" resultType="int">
+        SELECT COUNT(*) FROM posts
+        WHERE board_id = #{boardId}
+    </select>
+
+    <!-- 게시글 상세 -->
+    <select id="findById" parameterType="Long" resultMap="DetailResultMap">
+        SELECT
+            p.id,
+            p.board_id,
+            p.user_id,
+            p.title,
+            p.content,
+            p.image_url,
+            u.nickname,
+            u.profile_image,
+            p.view_count,
+            p.like_count,
+            p.comment_count,
+            p.created_at,
+            p.updated_at
+        FROM posts p
+                 JOIN users u ON p.user_id = u.id
+        WHERE p.id = #{id}
+    </select>
+
+    <!-- 게시글 작성 -->
+    <insert id="insert">
+        INSERT INTO posts (board_id, user_id, title, content, image_url)
+        VALUES (#{req.boardId}, #{userId}, #{req.title}, #{req.content}, #{req.imageUrl})
+    </insert>
+
+    <!-- 게시글 수정 -->
+    <update id="update">
+        UPDATE posts
+        SET title = #{req.title},
+            content = #{req.content},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 게시글 삭제 -->
+    <delete id="delete" parameterType="Long">
+        DELETE FROM posts WHERE id = #{id}
+    </delete>
+
+    <!-- 조회수 증가 -->
+    <update id="incrementViewCount" parameterType="Long">
+        UPDATE posts SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- 좋아요 수 업데이트 -->
+    <update id="updateLikeCount" parameterType="Long">
+        UPDATE posts p
+        SET p.like_count = (
+            SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id
+        )
+        WHERE p.id = #{id}
+    </update>
+
+</mapper>

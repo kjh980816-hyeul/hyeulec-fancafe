@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.fancafe.domain.like.LikeMapper">
+
+    <select id="exists" resultType="boolean">
+        SELECT COUNT(*) > 0
+        FROM likes
+        WHERE post_id = #{postId} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO likes (post_id, user_id)
+        VALUES (#{postId}, #{userId})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM likes
+        WHERE post_id = #{postId} AND user_id = #{userId}
+    </delete>
+
+    <select id="countByPostId" resultType="int">
+        SELECT COUNT(*) FROM likes WHERE post_id = #{postId}
+    </select>
+
+    <update id="updateLikeCount">
+        UPDATE posts
+        SET like_count = (SELECT COUNT(*) FROM likes WHERE post_id = #{postId})
+        WHERE id = #{postId}
+    </update>
+
+</mapper>

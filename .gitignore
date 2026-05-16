@@ -1,0 +1,42 @@
+# ===== 시크릿 / 환경설정 =====
+**/application.yaml
+**/application.yml
+!**/application.yaml.example
+!**/application.yml.example
+.env
+.env.local
+.env.*.local
+
+# ===== Node =====
+node_modules/
+dist/
+.vite/
+*.log
+npm-debug.log*
+
+# ===== Java / Gradle =====
+.gradle/
+build/
+out/
+*.class
+target/
+hs_err_pid*
+
+# ===== 업로드 =====
+uploads/
+/var/www/uploads/
+
+# ===== IDE =====
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini

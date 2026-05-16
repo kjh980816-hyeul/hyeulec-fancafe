@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fancafe.domain.vshingyo.VshingyoMapper">
+
+    <resultMap id="TraineeMap" type="com.fancafe.domain.vshingyo.model.Vshingyo$Trainee">
+        <id property="id" column="id"/>
+        <result property="platoon" column="platoon"/>
+        <result property="squad" column="squad"/>
+        <result property="rank" column="rank"/>
+        <result property="chzzk" column="chzzk"/>
+        <result property="pubg" column="pubg"/>
+        <result property="scale" column="scale"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="InstructorMap" type="com.fancafe.domain.vshingyo.model.Vshingyo$Instructor">
+        <id property="id" column="id"/>
+        <result property="platoon" column="platoon"/>
+        <result property="squad" column="squad"/>
+        <result property="rank" column="rank"/>
+        <result property="chzzk" column="chzzk"/>
+        <result property="pubg" column="pubg"/>
+        <result property="scale" column="scale"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="OfficerMap" type="com.fancafe.domain.vshingyo.model.Vshingyo$Officer">
+        <id property="id" column="id"/>
+        <result property="rank" column="rank"/>
+        <result property="chzzk" column="chzzk"/>
+        <result property="pubg" column="pubg"/>
+        <result property="duty" column="duty"/>
+        <result property="platoon" column="platoon"/>
+        <result property="scale" column="scale"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- ================ Trainee ================ -->
+    <select id="findAllTrainees" resultMap="TraineeMap">
+        SELECT id, platoon, squad, `rank`, chzzk, pubg, scale, created_at, updated_at
+        FROM vshingyo_trainee ORDER BY platoon, squad, id
+    </select>
+
+    <select id="findTraineesByPlatoon" resultMap="TraineeMap">
+        SELECT id, platoon, squad, `rank`, chzzk, pubg, scale, created_at, updated_at
+        FROM vshingyo_trainee WHERE platoon = #{platoon} ORDER BY squad, id
+    </select>
+
+    <select id="findTraineesByPlatoonAndSquad" resultMap="TraineeMap">
+        SELECT id, platoon, squad, `rank`, chzzk, pubg, scale, created_at, updated_at
+        FROM vshingyo_trainee WHERE platoon = #{platoon} AND squad = #{squad} ORDER BY id
+    </select>
+
+    <select id="findTraineeByChzzk" resultMap="TraineeMap">
+        SELECT id, platoon, squad, `rank`, chzzk, pubg, scale, created_at, updated_at
+        FROM vshingyo_trainee WHERE chzzk = #{chzzk}
+    </select>
+
+    <insert id="insertTrainee" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO vshingyo_trainee (platoon, squad, `rank`, chzzk, pubg, scale)
+        VALUES (#{platoon}, #{squad}, #{rank}, #{chzzk}, #{pubg}, #{scale})
+    </insert>
+
+    <update id="updateTraineeByChzzk">
+        UPDATE vshingyo_trainee
+           SET platoon = #{platoon}, squad = #{squad}, `rank` = #{rank}, pubg = #{pubg}, scale = #{scale}
+         WHERE chzzk = #{chzzk}
+    </update>
+
+    <delete id="deleteTraineeByChzzk">
+        DELETE FROM vshingyo_trainee WHERE chzzk = #{chzzk}
+    </delete>
+
+    <!-- ================ Instructor ================ -->
+    <select id="findAllInstructors" resultMap="InstructorMap">
+        SELECT id, platoon, squad, `rank`, chzzk, pubg, scale, created_at, updated_at
+        FROM vshingyo_instructor ORDER BY platoon, squad
+    </select>
+
+    <select id="findInstructorByPlatoonSquad" resultMap="InstructorMap">
+        SELECT id, platoon, squad, `rank`, chzzk, pubg, scale, created_at, updated_at
+        FROM vshingyo_instructor WHERE platoon = #{platoon} AND squad = #{squad}
+    </select>
+
+    <select id="findInstructorByChzzk" resultMap="InstructorMap">
+        SELECT id, platoon, squad, `rank`, chzzk, pubg, scale, created_at, updated_at
+        FROM vshingyo_instructor WHERE chzzk = #{chzzk}
+    </select>
+
+    <insert id="insertInstructor" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO vshingyo_instructor (platoon, squad, `rank`, chzzk, pubg, scale)
+        VALUES (#{platoon}, #{squad}, #{rank}, #{chzzk}, #{pubg}, #{scale})
+    </insert>
+
+    <update id="updateInstructorByPlatoonSquad">
+        UPDATE vshingyo_instructor
+           SET `rank` = #{rank}, chzzk = #{chzzk}, pubg = #{pubg}, scale = #{scale}
+         WHERE platoon = #{platoon} AND squad = #{squad}
+    </update>
+
+    <delete id="deleteInstructorByPlatoonSquad">
+        DELETE FROM vshingyo_instructor WHERE platoon = #{platoon} AND squad = #{squad}
+    </delete>
+
+    <delete id="deleteInstructorByChzzk">
+        DELETE FROM vshingyo_instructor WHERE chzzk = #{chzzk}
+    </delete>
+
+    <!-- ================ Officer ================ -->
+    <select id="findAllOfficers" resultMap="OfficerMap">
+        SELECT id, `rank`, chzzk, pubg, duty, platoon, scale, created_at, updated_at
+        FROM vshingyo_officer ORDER BY id
+    </select>
+
+    <select id="findOfficerByChzzk" resultMap="OfficerMap">
+        SELECT id, `rank`, chzzk, pubg, duty, platoon, scale, created_at, updated_at
+        FROM vshingyo_officer WHERE chzzk = #{chzzk}
+    </select>
+
+    <insert id="insertOfficer" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO vshingyo_officer (`rank`, chzzk, pubg, duty, platoon, scale)
+        VALUES (#{rank}, #{chzzk}, #{pubg}, #{duty}, #{platoon}, #{scale})
+    </insert>
+
+    <update id="updateOfficerByChzzk">
+        UPDATE vshingyo_officer
+           SET `rank` = #{rank}, pubg = #{pubg}, duty = #{duty}, platoon = #{platoon}, scale = #{scale}
+         WHERE chzzk = #{chzzk}
+    </update>
+
+    <delete id="deleteOfficerByChzzk">
+        DELETE FROM vshingyo_officer WHERE chzzk = #{chzzk}
+    </delete>
+
+</mapper>
