@@ -25,15 +25,6 @@ public class UserRequest {
         private String password;
     }
 
-    // 네이버 로그인 후 추가정보 입력
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    public static class AdditionalInfo {
-        private String nickname;
-        private String profileImage; // 선택사항
-    }
-
     // 프로필 수정
     @Getter
     @Setter
@@ -41,14 +32,5 @@ public class UserRequest {
     public static class UpdateProfile {
         private String nickname;
         private String profileImage;
-    }
-
-    // 네이버 로그인 후 추가정보 입력
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    public static class CompleteSignUp {
-        private Long userId;      // 임시 저장된 회원 ID
-        private String nickname;  // 사용할 닉네임
     }
 }

@@ -39,10 +39,4 @@ public class UserController {
         userService.updateProfile(id, request);
         return ResponseEntity.ok("프로필 수정 성공");
     }
-    // 네이버 로그인 후 추가정보 입력 완료
-    @PostMapping("/complete-signup")
-    public ResponseEntity<String> completeSignUp(@RequestBody UserRequest.CompleteSignUp request) {
-        userService.completeSignUp(request);
-        return ResponseEntity.ok("회원가입 완료");
-    }
 }

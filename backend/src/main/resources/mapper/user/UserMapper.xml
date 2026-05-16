@@ -26,13 +26,6 @@
         WHERE id = #{id}
     </select>
 
-    <!-- 소셜 로그인 조회 -->
-    <select id="findBySocialId" resultMap="UserResultMap">
-        SELECT * FROM users
-        WHERE social_provider = #{socialProvider}
-          AND social_id = #{socialId}
-    </select>
-
     <!-- 이메일 중복 체크 -->
     <select id="existsByEmail" parameterType="String" resultType="boolean">
         SELECT COUNT(*) > 0 FROM users
@@ -58,12 +51,6 @@
         VALUES (#{email}, #{password}, #{nickname}, 'USER')
     </insert>
 
-    <!-- 소셜 회원 저장 -->
-    <insert id="insertSocialUser" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO users (email, nickname, profile_image, role, social_provider, social_id)
-        VALUES (#{email}, #{nickname}, #{profileImage}, 'USER', #{socialProvider}, #{socialId})
-    </insert>
-
     <!-- 프로필 수정 -->
     <update id="updateProfile">
         UPDATE users
@@ -72,18 +59,5 @@
         WHERE id = #{id}
     </update>
 
-    <!-- 추가정보 입력 완료 -->
-    <update id="completeSignUp">
-        UPDATE users
-        SET nickname       = #{nickname},
-            is_completed   = 1
-        WHERE id = #{id}
-    </update>
-
-    <!-- 회원가입 완료 여부 확인 -->
-    <select id="isCompleted" parameterType="Long" resultType="boolean">
-        SELECT is_completed FROM users
-        WHERE id = #{id}
-    </select>
 
 </mapper>

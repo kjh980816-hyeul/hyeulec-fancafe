@@ -31,9 +31,8 @@ dependencies {
     // WebSocket (대회 오버레이용)
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
 
-    // Security + OAuth2
+    // Security
     implementation 'org.springframework.boot:spring-boot-starter-security'
-    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
     // MyBatis
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'

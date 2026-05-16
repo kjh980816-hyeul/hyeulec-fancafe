@@ -9,7 +9,7 @@
 
 ## 기능
 
-- 회원 (네이버 OAuth2 로그인 + JWT)
+- 회원 (이메일/비밀번호 가입 + JWT)
 - 자유게시판 / 공지 / 팬레터 / 팬아트 / 클립스
 - 댓글, 좋아요, 파일 업로드
 - 대회 오버레이 (WebSocket, OCR 클라이언트 연동 — 배그 킬피드 실시간 송출)
@@ -29,7 +29,7 @@
 ```bash
 cd backend
 cp src/main/resources/application.yaml.example src/main/resources/application.yaml
-# application.yaml의 placeholder (DB 계정, 네이버 client id/secret, JWT secret) 채우기
+# application.yaml의 placeholder (DB 계정, JWT secret) 채우기
 ./gradlew bootRun
 # http://localhost:8080
 ```
@@ -72,11 +72,11 @@ hyeulec-fancafe/
 
 ## 스택
 
-**Backend**: Spring Boot 3.2.3 / Java 17 / Spring Security + OAuth2 Client / JJWT 0.12 / MyBatis 3.0 / MySQL / WebSocket (대회 오버레이용)
+**Backend**: Spring Boot 3.2.3 / Java 17 / Spring Security / JJWT 0.12 / MyBatis 3.0 / MySQL / WebSocket (대회 오버레이용)
 
 **Frontend**: Vue 3.5 (Composition API) / Vite 7 / Pinia / Vue Router / Axios
 
-**Auth**: 네이버 OAuth 2.0 + JWT (localStorage)
+**Auth**: 이메일/비밀번호 (BCrypt) + JWT (localStorage)
 
 ---
 

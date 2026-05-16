@@ -59,12 +59,4 @@ public class UserService {
         String token = jwtUtil.generateToken(user.getId(), user.getEmail(), user.getRole(), user.getNickname());
         return UserResponse.Token.builder().accessToken(token).user(user).build();
     }
-
-    // 네이버 로그인 후 추가정보 입력 완료
-    public void completeSignUp(UserRequest.CompleteSignUp request) {
-        if (userMapper.existsByNickname(request.getNickname())) {
-            throw new IllegalArgumentException("이미 사용 중인 닉네임입니다.");
-        }
-        userMapper.completeSignUp(request.getUserId(), request.getNickname());
-    }
 }
